@@ -1,6 +1,6 @@
 # CMDB schema (Level 1 draft)
 
-> **Status:** draft for review. The generator is not written yet; it waits for this schema to be approved.
+> **Status:** open questions answered by Mayank on 3 Dec 2026 (see [Decisions](#decisions)). The generator is not written yet; it starts once this PR is merged.
 
 This is the design of the synthetic CMDB that every later level is tested on. It fixes the classes, attributes, relationship types (with direction), how many of each to generate, and the deliberate mess that makes the exam realistic.
 
@@ -48,8 +48,11 @@ Every CI has:
 | `owner_group` | e.g. `Freight Ops IT`, `Finance Systems` | Accountable for the CI. Missing on some (deliberate) |
 | `support_group` | e.g. `Platform Engineering`, `Database Team`, `Network Operations` | Who fixes it |
 | `location` | `North DC`, `South DC`, `Cloud Region A` | Business services and applications have none |
+| `source` | `discovery`, `manual`, `import` | Where the record came from: a discovery tool, a person, or a bulk import from another system |
 
 Class-specific extras: `host.virtual` (true/false), `network_device.device_type` (`switch`, `router`, `firewall`), `business_service.criticality` (`high`, `medium`, `low`).
+
+Groups live in their own small list (`data/groups.jsonl`), each with an `active` flag, so an owner group that has been disbanded can still appear on old CI records.
 
 ## Relationship types
 
@@ -73,6 +76,8 @@ So two questions become two walks:
 | `stores_on` | database → storage, host (physical) → storage | Data lives on this storage | yes |
 | `uplinks_to` | host → network_device, network_device → network_device | Network path: access switch → core router → firewall | yes |
 | `connects_to` | network_device ↔ network_device | Peer link between a redundant pair. Stored once, no direction | **no** |
+
+Every relationship is a **single point of failure** in Level 1: if what you need fails, you fail. Redundant pairs ("degraded, not down") come in as a Level 3 twist.
 
 Seven relationship types in all. `connects_to` is the only one not followed: following a two-way peer link would mark half the network as impacted by any one switch.
 
@@ -104,16 +109,32 @@ An impact example: storage array `qf-san-n-02` fails → `payroll-db-prod` (stor
 
 ## Deliberate mess
 
-Real CMDBs are messy, and a clean one would flatter both methods. The generator plants these, and records each one in a manifest so tests and the exam can refer to them:
+Real CMDBs are messy, and a clean one would flatter both methods. Following Mayank's experience, most of the mess is **reconciliation** trouble: duplicates, sources that disagree, stale owners and incomplete discovery. The generator plants these and records each one in a manifest (`data/mess_manifest.json`) so tests and the exam can refer to them.
 
-| Mess | How many | Why it matters |
+**37 CIs out of 250 (14.8%)** carry a planted problem, and no CI carries more than one, so each can be tested on its own.
+
+| Mess | CIs affected | Why it matters |
 |---|---:|---|
-| Orphans: CIs with no relationships at all | 6 | Impact of an orphan is "nothing", which a vector search may not say |
-| Exact duplicate names (two CIs, same name, different ids) | 2 pairs | A name lookup is ambiguous; the answer must say so |
-| Near-duplicate names (`booking-db-prod` vs `booking_db_prod`, `Route Planner` vs `Route Planner v2`) | 3 pairs | Tests whether retrieval picks the right one |
-| Retired CIs still linked to live ones | 5 | Should a retired CI count in an impact answer? (open question 3) |
-| One circular dependency: three applications that depend on each other in a loop | 1 loop | A naive graph walk never ends; BFS must track what it has visited |
-| CIs with no `owner_group` | 8 | "Who owns X?" has no answer; the right reply is "not recorded" |
+| Exact duplicate names (2 pairs: same name, different ids) | 4 | A name lookup is ambiguous; the answer must say so |
+| Near-duplicate names (2 pairs: `booking-db-prod` vs `booking_db_prod`, `Route Planner` vs `Route Planner v2`) | 4 | Tests whether retrieval picks the right one |
+| Multi-source conflicts: two sources disagree on an attribute | 5 | "Which data do we take?" (see the rule below) |
+| Stale owners: `owner_group` is a group that has been disbanded (`active: false`) | 5 | The record has an owner, but nobody to call; different from a missing owner |
+| Incomplete discovery: a real dependency missing from the CMDB | 5 | The graph can't see it; Level 4 should find it in runbooks and incident notes |
+| Orphans: CIs with no relationships at all | 4 | Impact of an orphan is "nothing", which a vector search may not say |
+| Retired CIs still linked to live ones | 4 | Kept in impact answers with a stale-record warning |
+| No `owner_group` at all | 3 | "Who owns X?" has no answer; the right reply is "not recorded" |
+| One circular dependency: three applications that depend on each other in a loop | 3 | A naive graph walk never ends; BFS must track what it has visited |
+| **Total** | **37** | |
+
+Reconciliation problems (the first five rows) are 23 of the 37.
+
+**Multi-source conflicts.** For the 5 conflicting CIs, `data/source_records.jsonl` keeps each source's raw values (for example, discovery says `location: South DC`, a manual record says `North DC`). The CI record holds the reconciled value, picked by a fixed precedence rule:
+
+- Technical attributes (`location`, `environment`, `status`): **discovery wins**, because the tool saw the machine.
+- Ownership attributes (`owner_group`, `support_group`): **manual wins**, because a tool can't know who is accountable.
+- Otherwise: discovery, then manual, then import.
+
+**Incomplete discovery.** The 5 missing dependencies are written to a separate ground-truth file (`data/hidden_relationships.jsonl`) that is **never loaded into the graph**. Graph search can't find them by design; they are there for Level 4 to recover from text, and to show where a CMDB-only answer is wrong.
 
 ## What the exam will ask
 
@@ -124,10 +145,12 @@ The 40-question exam (separate issue) uses this schema in four ways:
 - **Root cause (upstream):** walk forwards from a failing service to the infrastructure it needs
 - **Counting:** "How many production databases are in South DC?"
 
-## Open questions for Mayank
+## Decisions
 
-1. **Upstream and downstream.** Here "downstream" means the things that depend on a CI (the blast radius) and "upstream" means what a CI depends on. Does that match the way you and your teams use the words, or is it the other way round in your experience?
-2. **Redundancy.** A load balancer pair or a clustered database means one failure often doesn't take the service down. Should Level 1 model redundant pairs (so impact says "degraded" rather than "down"), or keep every dependency as a single point of failure for now?
-3. **Retired CIs.** When a retired CI is still linked, should impact answers leave it out, or include it with a warning that the record looks stale?
-4. **Missing classes.** Is anything missing that matters for real impact analysis: clusters, certificates, message queues or middleware, cloud services, or a service offering layer between business service and application?
-5. **How messy is realistic?** The plan is about 30 CIs (12%) with some planted problem. From the CMDBs you've run, is that too clean, too messy, or about right, and which problem is most common in practice?
+The draft's five open questions, answered by Mayank on 3 Dec 2026:
+
+1. **Upstream and downstream.** Agreed: downstream is what depends on a CI (the blast radius), upstream is what a CI depends on.
+2. **Redundancy.** Every dependency is a single point of failure in Level 1. Redundant pairs ("degraded, not down") come in as a Level 3 twist.
+3. **Retired CIs.** Kept in impact answers, with a warning that the record looks stale: the data problem should be visible, not hidden.
+4. **Missing classes.** No new classes for Level 1; keep the 8. Clusters, message queues, cloud services and a service-offering layer are parked for later. Certificates are planned for Level 4: expired certificates cause surprise outages and show up naturally in runbooks and incident notes, which suits entity extraction.
+5. **How messy is realistic?** Duplicates are common too, along with conflicting data from multiple sources ("which data to take"), rightful ownership (stale owners still listed), and incomplete discovery. The mess mix above was reweighted to match: 37 CIs (14.8%), 23 of them reconciliation problems.
