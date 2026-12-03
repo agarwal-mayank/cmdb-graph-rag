@@ -1,0 +1,25 @@
+[project]
+name = "cmdb-graph-rag"
+version = "0.1.0"
+description = "Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?"
+authors = [
+    { name = "agarwal-mayank", email = "14798646+agarwal-mayank@users.noreply.github.com" }
+]
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "networkx>=3.6.1",
+]
+
+[project.scripts]
+cmdb-graph-rag = "cmdb_graph_rag:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
