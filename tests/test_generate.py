@@ -1,6 +1,6 @@
 """Checks that the generated CMDB matches docs/schema.md."""
 
-import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import networkx as nx
 import pytest
 
 from cmdb_graph_rag.cmdb import build_graph, load_cis, load_graph, load_relationships, read_jsonl
-from cmdb_graph_rag.generate import CLASS_COUNTS, CYCLE_APPS, MESS_KINDS, SEED, generate, winning_source, write
+from cmdb_graph_rag.generate import APPS, CLASS_COUNTS, CYCLE_APPS, MESS_KINDS, SEED, generate, winning_source, write
 
 # Which classes each relationship type may connect: (from, to). Arrows point from "needs" to "needed".
 ALLOWED = {
@@ -91,6 +91,26 @@ def test_no_pair_of_cis_is_linked_twice(cmdb):
     assert len(pairs) == len(set(pairs))
 
 
+def test_apps_have_a_product_type_and_vendors_only_when_bought(cmdb):
+    apps = [ci for ci in cmdb.cis if ci["class"] == "application"]
+    assert Counter(a["product_type"] for a in apps) == {"in-house": 12, "commercial": 10, "saas": 8}
+    for app in apps:
+        assert (app["vendor"] is None) == (app["product_type"] == "in-house")
+
+
+def test_saas_apps_have_no_servers_or_databases_of_ours(cmdb, by_id, graph):
+    for ci in cmdb.cis:
+        if ci.get("product_type") == "saas":
+            needed = {by_id[t]["class"] for t in graph.successors(ci["id"])}
+            assert needed <= {"application"}, ci["name"]  # only other apps, e.g. single sign-on
+
+
+def test_in_house_and_commercial_apps_run_on_servers(cmdb, graph):
+    for ci in cmdb.cis:
+        if ci.get("product_type") in {"in-house", "commercial"}:
+            assert any(graph.edges[ci["id"], t]["type"] == "runs_on" for t in graph.successors(ci["id"])), ci["name"]
+
+
 def test_every_business_service_depends_on_an_application(graph, cmdb):
     for ci in cmdb.cis:
         if ci["class"] == "business_service":
@@ -119,7 +139,7 @@ def test_exact_duplicates_share_a_name_in_pairs(cmdb, by_id):
 
 def test_near_duplicates_are_similar_but_not_equal(cmdb, by_id):
     names = {by_id[i]["name"] for i in cmdb.manifest["mess"]["near_duplicate"]}
-    assert names == {"Route Planner", "Route Planner v2", "booking-db-prod", "booking_db_prod"}
+    assert names == {"Quill Routes", "Quill Routes v2", "booking-db-prod", "booking_db_prod"}
 
 
 def test_orphans_have_no_relationships(cmdb, graph):
@@ -155,7 +175,8 @@ def test_there_is_exactly_one_dependency_loop(graph, by_id):
     depends = nx.DiGraph((u, v) for u, v, t in graph.edges(data="type") if t == "depends_on")
     cycles = list(nx.simple_cycles(depends))
     assert len(cycles) == 1
-    assert {by_id[c]["name"] for c in cycles[0]} == set(CYCLE_APPS)
+    names = {short: name for short, name, *_ in APPS}
+    assert {by_id[c]["name"] for c in cycles[0]} == {names[short] for short in CYCLE_APPS}
 
 
 def test_source_conflicts_disagree_and_the_rule_picks_the_kept_value(cmdb, by_id):
@@ -229,5 +250,7 @@ def test_load_graph_reads_the_committed_files():
 
 def test_no_real_vendor_or_employer_names_in_the_data():
     text = "".join(p.read_text(encoding="utf-8").lower() for p in DATA_DIR.iterdir())
-    for banned in ("servicenow", "northwind", "contoso", "microsoft", "amazon", "azure", "aws", "google"):
-        assert banned not in text, banned
+    banned = ("servicenow", "northwind", "contoso", "microsoft", "amazon", "azure", "aws", "google",
+              "salesforce", "sap", "workday", "oracle", "okta", "slack", "zendesk", "adp")
+    for word in banned:
+        assert not re.search(rf"\b{word}\b", text), word

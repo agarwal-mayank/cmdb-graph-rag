@@ -23,8 +23,8 @@ About 250 configuration items (CIs) in total.
 | Class | Count | What it is | Example names |
 |---|---:|---|---|
 | `business_service` | 12 | Something the business would notice if it stopped | Book a Shipment, Track a Parcel, Pay Drivers |
-| `application` | 30 | Software that delivers a service | Shipment Booking, Route Planner, Driver Payroll |
-| `app_server` | 45 | A running instance of an application tier (web, API, batch) | `booking-web-01`, `routeplan-api-02` |
+| `application` | 30 | Software that delivers a service: 12 built in-house, 10 bought and run in our data centres, 8 SaaS | QuillBook, Tessory WMS, Larkvane HR |
+| `app_server` | 45 | A running instance of an application tier (web, API, batch) | `booking-web-01`, `routeplan2-api-01` |
 | `database` | 28 | A database instance | `booking-db-prod`, `payroll-db-prod` |
 | `host` | 80 | 64 virtual machines and 16 physical servers (attribute `virtual`) | `qf-vm-n-031`, `qf-esx-s-04` |
 | `load_balancer` | 8 | Spreads traffic across app servers | `qf-lb-n-01` |
@@ -32,7 +32,7 @@ About 250 configuration items (CIs) in total.
 | `storage` | 12 | Storage arrays and volumes | `qf-san-n-02` |
 | **Total** | **250** | | |
 
-Names follow a loose `qf-<type>-<site>-<nn>` pattern for infrastructure (`n` North, `s` South, `c` Cloud), and plain English for services and applications. The pattern is broken on purpose in a few places (see [Deliberate mess](#deliberate-mess)).
+Names follow a loose `qf-<type>-<site>-<nn>` pattern for infrastructure (`n` North, `s` South, `c` Cloud), plain English for business services, and product-style names for applications. In-house apps carry the company's own "Quill" brand; bought software carries a made-up vendor name (Halvane, Tessory, Larkvane, Ombrell, Quorbit, Callwick, Wrenmoor; web searches found no software companies by these names, 4 Dec 2026). No real vendor or product names are used, so a model can't answer from what it already knows about a real product. The pattern is broken on purpose in a few places (see [Deliberate mess](#deliberate-mess)).
 
 ## Attributes
 
@@ -50,7 +50,7 @@ Every CI has:
 | `location` | `North DC`, `South DC`, `Cloud Region A` | Business services and applications have none |
 | `source` | `discovery`, `manual`, `import` | Where the record came from: a discovery tool, a person, or a bulk import from another system |
 
-Class-specific extras: `host.virtual` (true/false), `network_device.device_type` (`switch`, `router`, `firewall`), `business_service.criticality` (`high`, `medium`, `low`).
+Class-specific extras: `application.product_type` (`in-house`, `commercial`, `saas`), `application.vendor` (blank for in-house), `host.virtual` (true/false), `network_device.device_type` (`switch`, `router`, `firewall`), `business_service.criticality` (`high`, `medium`, `low`).
 
 Groups live in their own small list (`data/groups.jsonl`), each with an `active` flag, so an owner group that has been disbanded can still appear on old CI records.
 
@@ -81,7 +81,9 @@ Every relationship is a **single point of failure** in Level 1: if what you need
 
 Seven relationship types in all. `connects_to` is the only one not followed: following a two-way peer link would mark half the network as impacted by any one switch.
 
-Edge counts from the generator: 379 visible relationships (hosted_on 123, depends_on 85, uplinks_to 63, runs_on 44, stores_on 42, routes_to 16, connects_to 6), plus 5 hidden ones.
+**SaaS apps** are run by their vendor, so the CMDB records no servers or databases behind them: just the app, its vendor, and its sign-in through the company directory (Quorbit Directory). That is how real CMDBs look, and it means impact stops at a SaaS app's own record.
+
+Edge counts from the generator: 399 visible relationships (hosted_on 124, depends_on 92, uplinks_to 61, stores_on 52, runs_on 44, routes_to 20, connects_to 6), plus 5 hidden ones.
 
 ## Diagram
 
@@ -105,7 +107,7 @@ flowchart LR
     NET -.-|connects_to| NET
 ```
 
-An impact example: storage array `qf-san-n-02` fails → `payroll-db-prod` (stores_on) → Driver Payroll (depends_on) → business service **Pay Drivers** (depends_on). Three hops, four records. A vector search for "what breaks if qf-san-n-02 fails" will find the storage record and probably the database, but is unlikely to reach the business service.
+An impact example: storage array `qf-san-n-05` fails → `payroll-db-prod` (stores_on) → Larkvane Payroll (depends_on) → business service **Pay Drivers** (depends_on). Three hops, four records. A vector search for "what breaks if qf-san-n-05 fails" will find the storage record and probably the database, but is unlikely to reach the business service.
 
 ## Deliberate mess
 
@@ -116,7 +118,7 @@ Real CMDBs are messy, and a clean one would flatter both methods. Following Maya
 | Mess | CIs affected | Why it matters |
 |---|---:|---|
 | Exact duplicate names (2 pairs: same name, different ids) | 4 | A name lookup is ambiguous; the answer must say so |
-| Near-duplicate names (2 pairs: `booking-db-prod` vs `booking_db_prod`, `Route Planner` vs `Route Planner v2`) | 4 | Tests whether retrieval picks the right one |
+| Near-duplicate names (2 pairs: `booking-db-prod` vs `booking_db_prod`, `Quill Routes` vs `Quill Routes v2`) | 4 | Tests whether retrieval picks the right one |
 | Multi-source conflicts: two sources disagree on an attribute | 5 | "Which data do we take?" (see the rule below) |
 | Stale owners: `owner_group` is a group that has been disbanded (`active: false`) | 5 | The record has an owner, but nobody to call; different from a missing owner |
 | Incomplete discovery: a real dependency missing from the CMDB | 5 | The graph can't see it; Level 4 should find it in runbooks and incident notes |

@@ -1,10 +1,10 @@
-{"ci_id": "CI0078", "source": "discovery", "location": "Cloud Region A"}
-{"ci_id": "CI0078", "source": "manual", "location": "North DC"}
-{"ci_id": "CI0101", "source": "discovery", "location": "North DC"}
-{"ci_id": "CI0101", "source": "manual", "location": "Cloud Region A"}
-{"ci_id": "CI0148", "source": "discovery", "environment": "production"}
-{"ci_id": "CI0148", "source": "manual", "environment": "development"}
+{"ci_id": "CI0083", "source": "discovery", "location": "North DC"}
+{"ci_id": "CI0083", "source": "manual", "location": "South DC"}
+{"ci_id": "CI0123", "source": "discovery", "location": "North DC"}
+{"ci_id": "CI0123", "source": "manual", "location": "South DC"}
+{"ci_id": "CI0147", "source": "discovery", "environment": "production"}
+{"ci_id": "CI0147", "source": "manual", "environment": "test"}
 {"ci_id": "CI0174", "source": "manual", "owner_group": "Infrastructure Services"}
-{"ci_id": "CI0174", "source": "import", "owner_group": "Database Team"}
-{"ci_id": "CI0245", "source": "manual", "support_group": "Storage and Backup"}
-{"ci_id": "CI0245", "source": "import", "support_group": "Application Support"}
+{"ci_id": "CI0174", "source": "import", "owner_group": "Freight Ops IT"}
+{"ci_id": "CI0247", "source": "manual", "support_group": "Storage and Backup"}
+{"ci_id": "CI0247", "source": "import", "support_group": "Data Services"}

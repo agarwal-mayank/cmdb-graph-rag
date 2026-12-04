@@ -52,102 +52,139 @@ GROUPS = [
 ]
 INACTIVE_GROUPS = [name for name, active in GROUPS if not active]
 
-# (name, short code, owner group, home location)
+# (short code, name, product type, vendor, owner group, home location)
+# Product types: "in-house" (built by Quillmere), "commercial" (bought, run in our own data centres),
+# "saas" (run by the vendor: no servers or databases of ours behind it).
+# All vendor and product names are made up.
 APPS = [
-    ("Shipment Booking", "booking", "Freight Ops IT", NORTH),
-    ("Customer Tracking Portal", "trackportal", "Customer Channels", CLOUD),
-    ("Parcel Tracking API", "trackapi", "Customer Channels", CLOUD),
-    ("Route Planner", "routeplan", "Fleet Systems", NORTH),
-    ("Route Planner v2", "routeplan2", "Fleet Systems", NORTH),
-    ("Fleet Telematics", "telematics", "Fleet Systems", NORTH),
-    ("Vehicle Maintenance", "vehmaint", "Fleet Systems", SOUTH),
-    ("Fuel Card Manager", "fuelcard", "Finance Systems", SOUTH),
-    ("Warehouse Scanning", "whscan", "Warehouse Systems", NORTH),
-    ("Warehouse Management", "wms", "Warehouse Systems", NORTH),
-    ("Dock Scheduler", "dock", "Warehouse Systems", NORTH),
-    ("Driver Payroll", "payroll", "People Systems", NORTH),
-    ("Time and Attendance", "timeatt", "People Systems", SOUTH),
-    ("Customer Invoicing", "invoicing", "Finance Systems", NORTH),
-    ("Rate Calculator", "rates", "Freight Ops IT", NORTH),
-    ("Accounts Payable", "ap", "Finance Systems", NORTH),
-    ("General Ledger", "ledger", "Finance Systems", NORTH),
-    ("Recruitment Portal", "recruit", "People Systems", CLOUD),
-    ("HR Records", "hr", "People Systems", NORTH),
-    ("Learning Hub", "learning", "People Systems", SOUTH),
-    ("Contact Centre", "contact", "Customer Channels", NORTH),
-    ("Case Manager", "cases", "Customer Channels", NORTH),
-    ("Customer Notifications", "notify", "Customer Channels", CLOUD),
-    ("Email Gateway", "mailgw", "Corporate IT", NORTH),
-    ("Team Chat", "chat", "Corporate IT", CLOUD),
-    ("Document Store", "docs", "Corporate IT", NORTH),
-    ("Identity Service", "identity", "Corporate IT", NORTH),
-    ("Integration Hub", "inthub", "Corporate IT", NORTH),
-    ("Data Warehouse", "dwh", "Corporate IT", NORTH),
-    ("Management Dashboards", "dashboards", "Corporate IT", NORTH),
+    ("booking", "QuillBook", "in-house", None, "Freight Ops IT", NORTH),
+    ("trackportal", "QuillTrack Portal", "in-house", None, "Customer Channels", CLOUD),
+    ("trackapi", "QuillTrack API", "in-house", None, "Customer Channels", CLOUD),
+    ("routeplan", "Quill Routes", "in-house", None, "Fleet Systems", NORTH),
+    ("routeplan2", "Quill Routes v2", "in-house", None, "Fleet Systems", NORTH),
+    ("telematics", "Halvane Telematics", "commercial", "Halvane", "Fleet Systems", NORTH),
+    ("vehmaint", "Halvane Fleet Care", "commercial", "Halvane", "Fleet Systems", SOUTH),
+    ("fuelcard", "Quill Fuel", "in-house", None, "Finance Systems", SOUTH),
+    ("whscan", "Tessory Scan", "commercial", "Tessory", "Warehouse Systems", NORTH),
+    ("wms", "Tessory WMS", "commercial", "Tessory", "Warehouse Systems", NORTH),
+    ("dock", "Quill Dock", "in-house", None, "Warehouse Systems", NORTH),
+    ("payroll", "Larkvane Payroll", "commercial", "Larkvane", "People Systems", NORTH),
+    ("timeatt", "Larkvane Time", "saas", "Larkvane", "People Systems", None),
+    ("invoicing", "Ombrell Billing", "commercial", "Ombrell", "Finance Systems", NORTH),
+    ("rates", "Quill Rates", "in-house", None, "Freight Ops IT", CLOUD),
+    ("ap", "Ombrell Payables", "commercial", "Ombrell", "Finance Systems", NORTH),
+    ("ledger", "Ombrell Ledger", "commercial", "Ombrell", "Finance Systems", NORTH),
+    ("recruit", "Larkvane Recruit", "saas", "Larkvane", "People Systems", None),
+    ("hr", "Larkvane HR", "saas", "Larkvane", "People Systems", None),
+    ("learning", "Wrenmoor Learning", "saas", "Wrenmoor", "People Systems", None),
+    ("contact", "Callwick Contact Centre", "saas", "Callwick", "Customer Channels", None),
+    ("cases", "Callwick Cases", "saas", "Callwick", "Customer Channels", None),
+    ("notify", "Quill Notify", "in-house", None, "Customer Channels", CLOUD),
+    ("mailgw", "Quorbit Mail Relay", "commercial", "Quorbit", "Corporate IT", NORTH),
+    ("chat", "Wrenmoor Chat", "saas", "Wrenmoor", "Corporate IT", None),
+    ("docs", "Wrenmoor Drive", "saas", "Wrenmoor", "Corporate IT", None),
+    ("identity", "Quorbit Directory", "commercial", "Quorbit", "Corporate IT", NORTH),
+    ("inthub", "Quill Bridge", "in-house", None, "Corporate IT", NORTH),
+    ("dwh", "Quill Data Warehouse", "in-house", None, "Corporate IT", NORTH),
+    ("dashboards", "Quill Insights", "in-house", None, "Corporate IT", CLOUD),
 ]
 
 # Apps still being tested; everything else is production.
-APP_ENVIRONMENT = {"Route Planner v2": "test"}
+APP_ENVIRONMENT = {"routeplan2": "test"}
+
+# App server tiers per app (SaaS apps have none). 44 in all, plus one orphan.
+SERVERS = {
+    "booking": ["web-01", "api-01", "batch-01"],
+    "trackportal": ["web-01", "web-02"],
+    "trackapi": ["api-01", "api-02"],
+    "routeplan": ["app-01"],
+    "routeplan2": ["web-01", "api-01"],
+    "telematics": ["api-01", "ingest-01", "ingest-02"],
+    "vehmaint": ["app-01"],
+    "fuelcard": ["app-01"],
+    "whscan": ["app-01", "app-02"],
+    "wms": ["web-01", "app-01", "app-02"],
+    "dock": ["app-01"],
+    "payroll": ["web-01", "app-01", "batch-01"],
+    "invoicing": ["app-01", "batch-01"],
+    "rates": ["api-01", "api-02"],
+    "ap": ["app-01"],
+    "ledger": ["app-01", "app-02", "batch-01"],
+    "notify": ["api-01"],
+    "mailgw": ["relay-01", "relay-02"],
+    "identity": ["dir-01", "dir-02", "sso-01"],
+    "inthub": ["esb-01", "esb-02"],
+    "dwh": ["etl-01", "etl-02", "query-01"],
+    "dashboards": ["web-01"],
+}
+
+# Databases per app (SaaS apps have none). 25 in all, plus a DR copy, a duplicate import and an orphan.
+DATABASES = {
+    "booking": ["db-prod"],
+    "trackportal": ["db-prod"],
+    "routeplan": ["db-prod"],
+    "routeplan2": ["db-test"],
+    "telematics": ["db-prod", "ts-prod"],
+    "vehmaint": ["db-prod"],
+    "fuelcard": ["db-prod"],
+    "whscan": ["db-prod"],
+    "wms": ["db-prod", "db-rpt"],
+    "dock": ["db-prod"],
+    "payroll": ["db-prod", "db-rpt"],
+    "invoicing": ["db-prod", "db-rpt"],
+    "rates": ["db-prod"],
+    "ap": ["db-prod"],
+    "ledger": ["db-prod", "db-rpt"],
+    "mailgw": ["db-prod"],
+    "identity": ["db-prod"],
+    "inthub": ["db-prod"],
+    "dwh": ["db-stage", "db-prod"],
+}
+# Large databases that get a physical server instead of a VM.
+PHYSICAL_DBS = [
+    "booking-db-prod", "telematics-db-prod", "wms-db-prod", "payroll-db-prod",
+    "invoicing-db-prod", "ledger-db-prod", "identity-db-prod", "dwh-db-prod",
+]
 
 # (name, criticality, owner group, applications it depends on)
 SERVICES = [
-    ("Book a Shipment", "high", "Freight Ops IT", ["Shipment Booking", "Rate Calculator", "Customer Tracking Portal"]),
-    ("Track a Parcel", "high", "Customer Channels", ["Customer Tracking Portal", "Parcel Tracking API", "Customer Notifications"]),
-    ("Plan Delivery Routes", "high", "Fleet Systems", ["Route Planner", "Route Planner v2"]),
-    ("Manage the Fleet", "medium", "Fleet Systems", ["Fleet Telematics", "Vehicle Maintenance", "Fuel Card Manager"]),
-    ("Run Warehouses", "high", "Warehouse Systems", ["Warehouse Management", "Warehouse Scanning", "Dock Scheduler"]),
-    ("Pay Drivers", "high", "People Systems", ["Driver Payroll", "Time and Attendance"]),
-    ("Bill Customers", "high", "Finance Systems", ["Customer Invoicing", "Rate Calculator"]),
-    ("Pay Suppliers", "medium", "Finance Systems", ["Accounts Payable", "General Ledger"]),
-    ("Hire and Onboard Staff", "low", "People Systems", ["Recruitment Portal", "HR Records", "Learning Hub"]),
-    ("Customer Support", "medium", "Customer Channels", ["Contact Centre", "Case Manager"]),
-    ("Staff Email and Collaboration", "medium", "Corporate IT", ["Email Gateway", "Team Chat", "Document Store"]),
-    ("Report to Management", "low", "Corporate IT", ["Management Dashboards", "Data Warehouse"]),
+    ("Book a Shipment", "high", "Freight Ops IT", ["booking", "rates", "trackportal"]),
+    ("Track a Parcel", "high", "Customer Channels", ["trackportal", "trackapi", "notify"]),
+    ("Plan Delivery Routes", "high", "Fleet Systems", ["routeplan", "routeplan2"]),
+    ("Manage the Fleet", "medium", "Fleet Systems", ["telematics", "vehmaint", "fuelcard"]),
+    ("Run Warehouses", "high", "Warehouse Systems", ["wms", "whscan", "dock"]),
+    ("Pay Drivers", "high", "People Systems", ["payroll", "timeatt"]),
+    ("Bill Customers", "high", "Finance Systems", ["invoicing", "rates"]),
+    ("Pay Suppliers", "medium", "Finance Systems", ["ap", "ledger"]),
+    ("Hire and Onboard Staff", "low", "People Systems", ["recruit", "hr", "learning"]),
+    ("Customer Support", "medium", "Customer Channels", ["contact", "cases"]),
+    ("Staff Email and Collaboration", "medium", "Corporate IT", ["mailgw", "chat", "docs"]),
+    ("Report to Management", "low", "Corporate IT", ["dashboards", "dwh"]),
 ]
 
-# Integrations: (app, app it calls). The last three form the one deliberate loop.
+# Integrations: (app, app it calls). SaaS apps still sign in through the directory.
+# The last three form the one deliberate loop.
 APP_TO_APP = [
-    ("Shipment Booking", "Identity Service"),
-    ("Shipment Booking", "Integration Hub"),
-    ("Customer Tracking Portal", "Identity Service"),
-    ("Customer Tracking Portal", "Parcel Tracking API"),
-    ("Parcel Tracking API", "Fleet Telematics"),
-    ("Route Planner", "Fleet Telematics"),
-    ("Route Planner v2", "Fleet Telematics"),
-    ("Customer Notifications", "Email Gateway"),
-    ("Driver Payroll", "Identity Service"),
-    ("Driver Payroll", "Time and Attendance"),
-    ("Customer Invoicing", "Rate Calculator"),
-    ("Customer Invoicing", "Integration Hub"),
-    ("Customer Invoicing", "General Ledger"),
-    ("Accounts Payable", "General Ledger"),
-    ("HR Records", "Identity Service"),
-    ("Team Chat", "Identity Service"),
-    ("Email Gateway", "Identity Service"),
-    ("Contact Centre", "Identity Service"),
-    ("Contact Centre", "Case Manager"),
-    ("Integration Hub", "Identity Service"),
-    ("Data Warehouse", "Integration Hub"),
-    ("Management Dashboards", "Data Warehouse"),
-    ("Management Dashboards", "Identity Service"),
-    ("Dock Scheduler", "Warehouse Management"),
-    ("Warehouse Management", "Warehouse Scanning"),
-    ("Warehouse Scanning", "Dock Scheduler"),
+    ("booking", "identity"), ("booking", "inthub"),
+    ("trackportal", "identity"), ("trackportal", "trackapi"),
+    ("trackapi", "telematics"), ("routeplan", "telematics"), ("routeplan2", "telematics"),
+    ("notify", "mailgw"),
+    ("payroll", "identity"), ("payroll", "timeatt"),
+    ("invoicing", "rates"), ("invoicing", "inthub"), ("invoicing", "ledger"),
+    ("ap", "ledger"),
+    ("hr", "identity"), ("timeatt", "identity"), ("recruit", "identity"), ("learning", "identity"),
+    ("chat", "identity"), ("docs", "identity"), ("cases", "identity"),
+    ("contact", "identity"), ("contact", "cases"),
+    ("mailgw", "identity"),
+    ("inthub", "identity"), ("inthub", "hr"),
+    ("dwh", "inthub"),
+    ("dashboards", "dwh"), ("dashboards", "identity"),
+    ("dock", "wms"), ("wms", "whscan"), ("whscan", "dock"),
 ]
-CYCLE_APPS = ["Dock Scheduler", "Warehouse Management", "Warehouse Scanning"]
+CYCLE_APPS = ["dock", "wms", "whscan"]
 
-# Apps with a load balancer in front (and two app servers behind it).
-LB_APPS = [
-    "Shipment Booking", "Customer Tracking Portal", "Parcel Tracking API", "Route Planner v2",
-    "Warehouse Management", "Driver Payroll", "Contact Centre", "Email Gateway",
-]
-# Apps with two app servers but no load balancer (a web tier and an API tier).
-TWO_SERVER_APPS = LB_APPS + [
-    "Customer Invoicing", "Identity Service", "Integration Hub", "Data Warehouse", "Fleet Telematics", "Team Chat",
-]
-APPS_WITHOUT_DB = ["Rate Calculator", "Parcel Tracking API", "Customer Notifications", "Management Dashboards", "Integration Hub"]
-# Large databases that get a physical server instead of a VM.
-PHYSICAL_DBS = ["booking", "wms", "payroll", "invoicing", "ledger", "hr", "dwh", "telematics"]
+# Apps with a load balancer in front of their servers.
+LB_APPS = ["booking", "trackportal", "trackapi", "routeplan2", "wms", "payroll", "mailgw", "identity"]
 
 # Conflicting attributes, and which source wins each (the precedence rule in docs/schema.md).
 TECHNICAL_ATTRIBUTES = ("location", "environment", "status")
@@ -210,49 +247,52 @@ class _Builder:
                      source="manual", criticality=crit)
             for name, crit, owner, _ in SERVICES
         ]
-        app_id = {}
-        for name, short, owner, _home in APPS:
-            app_id[name] = self.add("application", name, owner=owner, support="Application Support", location=None,
-                                    environment=APP_ENVIRONMENT.get(name, "production"), source="manual")
+        app_id: dict[str, str] = {}
+        home_of: dict[str, str | None] = {}
+        for short, name, product_type, vendor, owner, home in APPS:
+            app_id[short] = self.add("application", name, owner=owner, support="Application Support", location=None,
+                                     environment=APP_ENVIRONMENT.get(short, "production"), source="manual",
+                                     product_type=product_type, vendor=vendor)
+            home_of[short] = home
         for svc, (_, _, _, apps) in zip(services, SERVICES):
-            for app in apps:
-                self.link(svc, "depends_on", app_id[app])
+            for short in apps:
+                self.link(svc, "depends_on", app_id[short])
         for a, b in APP_TO_APP:
             self.link(app_id[a], "depends_on", app_id[b])
 
-        # App servers: one or two per app, plus one orphan.
+        # App servers for in-house and commercial apps, plus one orphan.
         guests_by_site: dict[str, list[str]] = {NORTH: [], SOUTH: [], CLOUD: []}
         servers_by_app: dict[str, list[str]] = {}
-        for name, short, _owner, home in APPS:
-            tiers = ["web", "api"] if name in TWO_SERVER_APPS else ["app"]
-            env = APP_ENVIRONMENT.get(name, "production")
-            servers_by_app[name] = []
+        for short, tiers in SERVERS.items():
+            home = home_of[short]
+            env = APP_ENVIRONMENT.get(short, "production")
+            servers_by_app[short] = []
             for tier in tiers:
-                s = self.add("app_server", f"{short}-{tier}-01", owner="Infrastructure Services",
+                s = self.add("app_server", f"{short}-{tier}", owner="Infrastructure Services",
                              support="Application Support", location=home, environment=env)
-                self.link(app_id[name], "runs_on", s)
-                servers_by_app[name].append(s)
+                self.link(app_id[short], "runs_on", s)
+                servers_by_app[short].append(s)
                 guests_by_site[home].append(s)
         orphan_server = self.add("app_server", "legacy-ftp-01", owner="Infrastructure Services",
                                  support="Application Support", location=NORTH)
 
-        # Databases: one per app (bar five), one DR copy, one duplicate import, one orphan.
+        # Databases, plus a DR copy, a duplicate import and an orphan.
         db_on_vm: list[str] = []
         db_on_physical: list[str] = []
-        db_by_short: dict[str, str] = {}
-        for name, short, _owner, home in APPS:
-            if name in APPS_WITHOUT_DB:
-                continue
-            env = APP_ENVIRONMENT.get(name, "production")
-            suffix = "prod" if env == "production" else env
-            d = self.add("database", f"{short}-db-{suffix}", owner="Data Services", support="Database Team",
-                         location=home, environment=env)
-            self.link(app_id[name], "depends_on", d)
-            db_by_short[short] = d
-            (db_on_physical if short in PHYSICAL_DBS else db_on_vm).append(d)
+        db_by_name: dict[str, str] = {}
+        for short, suffixes in DATABASES.items():
+            home = home_of[short]
+            env = APP_ENVIRONMENT.get(short, "production")
+            for suffix in suffixes:
+                name = f"{short}-{suffix}"
+                d = self.add("database", name, owner="Data Services", support="Database Team",
+                             location=home, environment=env)
+                self.link(app_id[short], "depends_on", d)
+                db_by_name[name] = d
+                (db_on_physical if name in PHYSICAL_DBS else db_on_vm).append(d)
         dr_db = self.add("database", "booking-db-dr", owner="Data Services", support="Database Team",
                          location=SOUTH, environment="dr")
-        self.link(app_id["Shipment Booking"], "depends_on", dr_db)
+        self.link(app_id["booking"], "depends_on", dr_db)
         db_on_vm.append(dr_db)
         near_dup_db = self.add("database", "booking_db_prod", owner="Data Services", support="Database Team",
                                location=NORTH, source="import")
@@ -304,14 +344,14 @@ class _Builder:
         # Load balancers in front of the LB apps.
         lbs = []
         lb_counter = Counter()
-        for name in LB_APPS:
-            home = next(h for n, _, _, h in APPS if n == name)
+        for short in LB_APPS:
+            home = home_of[short]
             lb_counter[home] += 1
             lb = self.add("load_balancer", f"qf-lb-{SITE_CODE[home]}-{lb_counter[home]:02d}",
                           owner="Infrastructure Services", support="Network Operations", location=home,
-                          environment=APP_ENVIRONMENT.get(name, "production"), source="import")
-            self.link(app_id[name], "depends_on", lb)
-            for s in servers_by_app[name]:
+                          environment=APP_ENVIRONMENT.get(short, "production"), source="import")
+            self.link(app_id[short], "depends_on", lb)
+            for s in servers_by_app[short]:
                 self.link(lb, "routes_to", s)
             lbs.append(lb)
 
@@ -362,16 +402,19 @@ class _Builder:
             arrays = storage[site]
             self.link(ci, "stores_on", arrays[store_counter[site] % len(arrays)])
             store_counter[site] += 1
-        for d in db_by_short.values():
+        for d in db_by_name.values():
             store(d)
         store(dr_db)
         for site in (NORTH, SOUTH):
             for h in physical[site]:
                 store(h)
+        for vm in vms_by_site[CLOUD]:  # cloud VMs keep their disks in blob storage
+            if not any(r["source"] == vm and r["type"] == "stores_on" for r in self.rels):
+                store(vm)
 
         structural = {
             "exact_duplicate": [original_vm, dup_vm, original_sw, dup_sw],
-            "near_duplicate": [app_id["Route Planner"], app_id["Route Planner v2"], db_by_short["booking"], near_dup_db],
+            "near_duplicate": [app_id["routeplan"], app_id["routeplan2"], db_by_name["booking-db-prod"], near_dup_db],
             "orphan": [orphan_server, orphan_db, orphan_vm, orphan_switch],
             "circular_dependency": [app_id[a] for a in CYCLE_APPS],
         }
