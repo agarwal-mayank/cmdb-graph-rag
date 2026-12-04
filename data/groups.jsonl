@@ -1,0 +1,19 @@
+{"name": "Freight Ops IT", "active": true}
+{"name": "Customer Channels", "active": true}
+{"name": "Fleet Systems", "active": true}
+{"name": "Warehouse Systems", "active": true}
+{"name": "People Systems", "active": true}
+{"name": "Finance Systems", "active": true}
+{"name": "Corporate IT", "active": true}
+{"name": "Infrastructure Services", "active": true}
+{"name": "Data Services", "active": true}
+{"name": "Application Support", "active": true}
+{"name": "Database Team", "active": true}
+{"name": "Platform Engineering", "active": true}
+{"name": "Cloud Operations", "active": true}
+{"name": "Network Operations", "active": true}
+{"name": "Storage and Backup", "active": true}
+{"name": "Service Desk", "active": true}
+{"name": "Legacy Apps Team", "active": false}
+{"name": "Data Centre Migration Team", "active": false}
+{"name": "Mobile Squad", "active": false}

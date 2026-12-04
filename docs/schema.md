@@ -81,7 +81,7 @@ Every relationship is a **single point of failure** in Level 1: if what you need
 
 Seven relationship types in all. `connects_to` is the only one not followed: following a two-way peer link would mark half the network as impacted by any one switch.
 
-Rough edge counts: about 450 to 500 edges in total, most of them `hosted_on`, `runs_on` and `uplinks_to`.
+Edge counts from the generator: 379 visible relationships (hosted_on 123, depends_on 85, uplinks_to 63, runs_on 44, stores_on 42, routes_to 16, connects_to 6), plus 5 hidden ones.
 
 ## Diagram
 
