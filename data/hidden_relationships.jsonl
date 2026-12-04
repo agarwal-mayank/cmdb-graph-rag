@@ -1,0 +1,5 @@
+{"source": "CI0037", "type": "depends_on", "target": "CI0039"}
+{"source": "CI0035", "type": "depends_on", "target": "CI0036"}
+{"source": "CI0029", "type": "depends_on", "target": "CI0107"}
+{"source": "CI0026", "type": "depends_on", "target": "CI0102"}
+{"source": "CI0190", "type": "uplinks_to", "target": "CI0236"}

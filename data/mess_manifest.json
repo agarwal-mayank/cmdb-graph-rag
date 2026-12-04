@@ -1,0 +1,122 @@
+{
+  "seed": 20261203,
+  "total_cis": 250,
+  "mess_ci_count": 37,
+  "mess_share": 0.148,
+  "mess": {
+    "exact_duplicate": [
+      "CI0137",
+      "CI0194",
+      "CI0210",
+      "CI0238"
+    ],
+    "near_duplicate": [
+      "CI0016",
+      "CI0017",
+      "CI0088",
+      "CI0114"
+    ],
+    "source_conflict": [
+      "CI0083",
+      "CI0123",
+      "CI0147",
+      "CI0174",
+      "CI0247"
+    ],
+    "stale_owner": [
+      "CI0038",
+      "CI0043",
+      "CI0064",
+      "CI0112",
+      "CI0242"
+    ],
+    "incomplete_discovery": [
+      "CI0026",
+      "CI0029",
+      "CI0035",
+      "CI0037",
+      "CI0190"
+    ],
+    "orphan": [
+      "CI0087",
+      "CI0115",
+      "CI0195",
+      "CI0233"
+    ],
+    "retired_linked": [
+      "CI0049",
+      "CI0071",
+      "CI0077",
+      "CI0095"
+    ],
+    "missing_owner": [
+      "CI0107",
+      "CI0139",
+      "CI0141"
+    ],
+    "circular_dependency": [
+      "CI0021",
+      "CI0022",
+      "CI0023"
+    ]
+  },
+  "conflicts": [
+    {
+      "ci_id": "CI0083",
+      "attribute": "location",
+      "kept": "discovery",
+      "rejected": "manual"
+    },
+    {
+      "ci_id": "CI0123",
+      "attribute": "location",
+      "kept": "discovery",
+      "rejected": "manual"
+    },
+    {
+      "ci_id": "CI0147",
+      "attribute": "environment",
+      "kept": "discovery",
+      "rejected": "manual"
+    },
+    {
+      "ci_id": "CI0174",
+      "attribute": "owner_group",
+      "kept": "manual",
+      "rejected": "import"
+    },
+    {
+      "ci_id": "CI0247",
+      "attribute": "support_group",
+      "kept": "manual",
+      "rejected": "import"
+    }
+  ],
+  "hidden_relationships": [
+    {
+      "source": "CI0037",
+      "type": "depends_on",
+      "target": "CI0039"
+    },
+    {
+      "source": "CI0035",
+      "type": "depends_on",
+      "target": "CI0036"
+    },
+    {
+      "source": "CI0029",
+      "type": "depends_on",
+      "target": "CI0107"
+    },
+    {
+      "source": "CI0026",
+      "type": "depends_on",
+      "target": "CI0102"
+    },
+    {
+      "source": "CI0190",
+      "type": "uplinks_to",
+      "target": "CI0236"
+    }
+  ]
+}
