@@ -1,0 +1,12 @@
+{
+  "M01": "North DC SAN 02 is down, what all services are hit ?",
+  "M02": "I see the cloud storage page is red, do you know what all things are impacted?",
+  "M03": "Why did the billing month end reports failed, what other things are down?",
+  "M04": "Integration hub is failing, which databases does the bridge depends on?",
+  "M05": "Which storage arrays does Mail Relay depend on?",
+  "M06": "Month end reports crawling, what hosts is the data warehouse running on?",
+  "M07": "where is track your parcel db located ?",
+  "M08": "where's the second telematics ingest box located?",
+  "M09": "how many databases in Cloud Region A?",
+  "M10": "how many hosts in North DC?"
+}
