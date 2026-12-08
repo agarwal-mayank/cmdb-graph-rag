@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from cmdb_graph_rag.cmdb import load_graph, read_jsonl
-from cmdb_graph_rag.exam import affected_by, build_exam, dependency_graph, depends_on, touches_hidden
+from cmdb_graph_rag.exam import affected_by, build_exam, dependency_graph, depends_on, fill_messy, touches_hidden
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -23,17 +23,24 @@ def built(graph):
     hidden = read_jsonl(DATA / "hidden_relationships.jsonl")
     mess = json.loads((DATA / "mess_manifest.json").read_text(encoding="utf-8"))["mess"]
     groups = {g["name"]: g["active"] for g in read_jsonl(DATA / "groups.jsonl")}
-    return build_exam(graph, hidden, mess, groups)
+    wording = json.loads((DATA / "exam_messy_wording.json").read_text(encoding="utf-8"))
+    questions, slots = build_exam(graph, hidden, mess, groups)
+    return questions, fill_messy(slots, wording)
 
 
 @pytest.fixture(scope="module")
-def exam():
+def full_exam():
     return read_jsonl(DATA / "exam.jsonl")
 
 
 @pytest.fixture(scope="module")
-def slots():
-    return read_jsonl(DATA / "exam_messy_slots.jsonl")
+def exam(full_exam):
+    return [q for q in full_exam if q["style"] == "clean"]
+
+
+@pytest.fixture(scope="module")
+def slots(full_exam):
+    return [q for q in full_exam if q["style"] == "messy"]
 
 
 def test_thirty_drafted_questions_in_the_planned_mix(exam):
@@ -42,10 +49,22 @@ def test_thirty_drafted_questions_in_the_planned_mix(exam):
     assert [q["id"] for q in exam] == [f"E{i:02d}" for i in range(1, 31)]
 
 
-def test_ten_messy_slots_waiting_for_mayank(slots):
-    assert len(slots) == 10
+def test_forty_questions_frozen(full_exam):
+    assert len(full_exam) == 40
+    assert Counter(q["type"] for q in full_exam) == {"lookup": 10, "impact": 11, "root_cause": 10, "counting": 9}
+
+
+def test_ten_messy_questions_written_by_mayank(slots):
+    assert [s["id"] for s in slots] == [f"M{i:02d}" for i in range(1, 11)]
     assert Counter(s["type"] for s in slots) == {"impact": 3, "root_cause": 3, "lookup": 2, "counting": 2}
-    assert all(s["written_by"] == "Mayank" and s["template"] for s in slots)
+    for s in slots:
+        assert s["written_by"] == "Mayank" and s["question"] and s["template"]
+        assert s["question"] != s["template"]
+
+
+def test_messy_wording_is_missing_a_slot_fails():
+    with pytest.raises(ValueError):
+        fill_messy([{"id": "M01"}], {})
 
 
 def test_question_targets_are_all_different(exam, slots):
@@ -114,8 +133,7 @@ def test_peer_links_are_not_walked(graph):
     assert deps.number_of_edges() == sum(1 for *_, t in graph.edges(data="type") if t != "connects_to")
 
 
-def test_committed_exam_matches_the_builder(built, exam, slots):
+def test_committed_exam_matches_the_builder(built, full_exam):
     questions, messy = built
-    assert questions == exam
-    assert messy == slots
+    assert questions + messy == full_exam
 

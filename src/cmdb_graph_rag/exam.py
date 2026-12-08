@@ -237,7 +237,8 @@ def build_exam(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[s
 
     for n, q in enumerate(questions, 1):
         q["id"] = f"E{n:02d}"
-        q["written_by"] = "Claude (draft, for Mayank to review)"
+        q["written_by"] = "Claude"
+        q["style"] = "clean"
 
     # Messy slots: seeded targets; Mayank writes the wording, the answer is already fixed.
     slots = []
@@ -263,6 +264,7 @@ def build_exam(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[s
         q["template"] = q.pop("question")
         q["question"] = None
         q["written_by"] = "Mayank"
+        q["style"] = "messy"
         slots.append(q)
 
     if any(touches_hidden(deps_full, deps, graph, q) for q in slots):
@@ -272,3 +274,11 @@ def build_exam(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[s
 
 def type_counts(questions: list[dict]) -> Counter:
     return Counter(q["type"] for q in questions)
+
+
+def fill_messy(slots: list[dict], wording: dict[str, str]) -> list[dict]:
+    """Put Mayank's wording into the slots. The answers were fixed before he wrote it."""
+    missing = [s["id"] for s in slots if s["id"] not in wording]
+    if missing:
+        raise ValueError(f"no wording yet for {missing}")
+    return [{**s, "question": wording[s["id"]]} for s in slots]

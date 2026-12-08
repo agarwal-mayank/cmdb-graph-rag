@@ -41,7 +41,7 @@ The CMDB belongs to **Quillmere Freight**, a made-up regional freight and parcel
 
 ## The exam
 
-40 questions with known answers, written before any search method exists so the exam can't be tuned to flatter one of them. [`scripts/build_exam.py`](scripts/build_exam.py) picks the targets with a fixed seed and **computes every answer from the graph**; nothing is hand-typed.
+40 questions with known answers, frozen before any search method exists so the exam can't be tuned to flatter one of them. [`scripts/build_exam.py`](scripts/build_exam.py) picks the targets with a fixed seed and **computes every answer from the graph**; nothing is hand-typed. For the 10 messy questions, the target and answer were fixed first and Mayank wrote the wording afterwards (nicknames, half names, real-incident phrasing), each checked to point at exactly one CI. They are listed in [`data/exam_messy_slots.md`](data/exam_messy_slots.md).
 
 | Type | Count | Example |
 |---|---:|---|
@@ -49,7 +49,8 @@ The CMDB belongs to **Quillmere Freight**, a made-up regional freight and parcel
 | Impact (downstream) | 8 | If telematics-db-prod fails, which business services are affected? *(4)* |
 | Root cause (upstream) | 7 | Which databases does Quill Routes v2 depend on, directly or indirectly? *(3)* |
 | Counting | 7 | How many production databases are in South DC? *(2)* |
-| Messy (written by Mayank) | 10 | Pending: the slots are in [`data/exam_messy_slots.md`](data/exam_messy_slots.md) |
+| Messy (written by Mayank) | 10 | "Integration hub is failing, which databases does the bridge depends on?" *(2)* |
+| **Total** | **40** | Frozen on 8 Dec 2026, before any search method ran |
 
 Several questions hit the planted mess on purpose: a stale owner, a missing owner, a duplicate name, a retired CI that is still linked, the dependency loop and an orphan. No answer depends on the hidden relationships; those are saved for Level 4.
 
