@@ -20,4 +20,15 @@ def impacted_by(graph: nx.DiGraph, ci: str) -> set[str]:
     - Don't include `ci` itself in the answer.
     - Retired CIs are still returned; the warning comes later, in the answer layer.
     """
-    raise NotImplementedError("Mayank's boss fight: write the breadth-first search here")
+    visited = {ci}
+    queue = deque([ci])
+    while queue:
+        node = queue.popleft()                      # 1: take from the FRONT
+        for needer in graph.predecessors(node):          # 2: who points AT node?
+            if graph.edges[needer, node]["type"] == "connects_to":   # 3: which link do we skip?
+                continue
+            if needer in visited:              # 4: skip ones we've seen
+                continue
+            visited.add(needer)
+            queue.append(needer)                   # 5: join the BACK of the line
+    return visited - {ci}
