@@ -32,6 +32,7 @@ The CMDB belongs to **Quillmere Freight**, a made-up regional freight and parcel
 | `data/source_records.jsonl` | Raw values from two sources for the 5 CIs where they disagree |
 | `data/hidden_relationships.jsonl` | 5 real dependencies missing from the CMDB. **Never loaded into the graph**: ground truth for Level 4 |
 | `data/mess_manifest.json` | Which CIs carry which planted problem |
+| `data/ci_documents.jsonl` | One text document per CI for vector search: its details plus its direct links in both directions (Level 2) |
 
 ```json
 {"id": "CI0001", "name": "Book a Shipment", "class": "business_service", "environment": "production", "status": "operational", "owner_group": "Freight Ops IT", "support_group": "Service Desk", "location": null, "source": "manual", "criticality": "high"}
@@ -75,6 +76,8 @@ uv sync                           # install pinned dependencies
 uv run python -m cmdb_graph_rag   # run the project
 uv run python scripts/generate_cmdb.py   # rebuild the CMDB in data/ (same seed, same files)
 uv run python scripts/build_exam.py      # rebuild the exam from the CMDB
+uv run python scripts/build_documents.py # rebuild the CI text documents
+uv run python scripts/search.py "where is the booking database?"   # vector search (needs Ollama + nomic-embed-text)
 uv run pytest                     # run the tests
 ```
 
