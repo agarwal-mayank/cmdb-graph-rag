@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 1 in progress. Nothing to score yet.
+> **Status:** Level 1 done (CMDB, frozen 40-question exam, `impacted_by` blast-radius search). Level 2, the vector baseline, is next.
 
 ## The question
 
@@ -56,7 +56,7 @@ Several questions hit the planted mess on purpose: a stale owner, a missing owne
 
 ## Levels
 
-- [ ] **Level 1: Build the CMDB.** Schema, a seeded generator (~250 configuration items), and a 40-question exam (lookup, impact downstream, root cause upstream, counting)
+- [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
 - [ ] **Level 2: Vector baseline.** Vector search over the CMDB records, scored on the exam
 - [ ] **Level 3: Graph search.** Answer by walking the graph (breadth-first search for impact and root cause)
 - [ ] **Level 4: Entity extraction.** Pull CIs out of synthetic runbooks and incident notes and link them to the graph
