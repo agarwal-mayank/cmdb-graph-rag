@@ -16,4 +16,9 @@ def recall_at_k(ranked: list[str], answer_ids: list[str], k: int) -> float:
     - "Found" means in both the top k and the answer: set intersection, `a & b`.
     - An empty answer has nothing to find, so it's a mistake upstream: raise a ValueError.
     """
-    raise NotImplementedError("Mayank's boss fight: write recall_at_k here")
+    if not answer_ids:
+        raise ValueError("no answer to find")     # 1: which error type?
+    top_k = set(ranked[:k])              # 2: how many results count?
+    answer = set(answer_ids)
+    found = top_k & answer               # 3: symbol for "in both sets"
+    return len(found) / len(answer)           # 4: divide by what?
