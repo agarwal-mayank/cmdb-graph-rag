@@ -1,6 +1,6 @@
 # Question parser
 
-Rules written from the schema and the 30 clean questions; the 10 messy questions were only run against them afterwards.
+Rules written with all 40 questions in view, some cues taken from the messy ones ("hit", "down", "running on", dependency before failure), so this is not a blind test.
 
 | Group | Questions | Type right | Everything right |
 |---|---:|---:|---:|

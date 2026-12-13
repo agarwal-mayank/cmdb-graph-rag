@@ -4,8 +4,10 @@ Returns the question type, the class of CI the answer should be, the attribute a
 wants, and the filters a counting question sets. Pass the linked CI's name to remove it
 first, so a word inside a name ("Customer Support") can't be read as part of the question.
 
-The rules were written from the schema and the 30 clean exam questions; the 10 messy
-questions were only run against them afterwards.
+The rules were written with all 40 exam questions in view, so they are not a blind test.
+Some cues came from the messy questions: "hit", "down" and "running on", and checking
+dependency words before failure words (M04: "...is failing, which databases does the
+bridge depend on?"). A held-out set of new questions is the fair check.
 """
 
 from __future__ import annotations

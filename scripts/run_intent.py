@@ -38,8 +38,8 @@ def main() -> None:
     with (out / "intent.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row) + "\n")
-    note = ("Rules written from the schema and the 30 clean questions; the 10 messy questions "
-            "were only run against them afterwards.")
+    note = ("Rules written with all 40 questions in view, some cues taken from the messy ones "
+            "(\"hit\", \"down\", \"running on\", dependency before failure), so this is not a blind test.")
     (out / "intent.md").write_text(f"# Question parser\n\n{note}\n\n{table}\n", encoding="utf-8", newline="\n")
     print(table)
     for r in rows:
