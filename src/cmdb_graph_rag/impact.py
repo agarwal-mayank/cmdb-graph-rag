@@ -32,3 +32,16 @@ def impacted_by(graph: nx.DiGraph, ci: str) -> set[str]:
             visited.add(needer)
             queue.append(needer)                   # 5: join the BACK of the line
     return visited - {ci}
+
+
+def depends_on(graph: nx.DiGraph, ci: str) -> set[str]:
+    """Return every CI that `ci` needs, directly or indirectly: where to look for a root cause.
+
+    Boss fight #22, written by Mayank. Same walk as impacted_by, the other way round:
+    - Arrows point from the CI that needs something to the CI it needs, so follow them
+      forwards: `graph.successors(node)` gives the CIs that `node` points at.
+    - Skip `connects_to` edges: `graph.edges[u, v]["type"]`. Careful, the arrow now runs node -> other.
+    - Remember what you've visited (the loop again).
+    - Don't include `ci` itself.
+    """
+    raise NotImplementedError("Mayank's boss fight: write the upstream walk here")
