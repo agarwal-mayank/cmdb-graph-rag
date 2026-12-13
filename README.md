@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 1 done (CMDB, frozen 40-question exam, `impacted_by` blast-radius search). Level 2, the vector baseline, is next.
+> **Status:** Level 2 done: the vector baseline finds the CI you name, but not what depends on it (results below). Level 3, graph search, is next.
 
 ## The question
 
@@ -55,10 +55,32 @@ The CMDB belongs to **Quillmere Freight**, a made-up regional freight and parcel
 
 Several questions hit the planted mess on purpose: a stale owner, a missing owner, a duplicate name, a retired CI that is still linked, the dependency loop and an orphan. No answer depends on the hidden relationships; those are saved for Level 4.
 
+## Results so far
+
+**Level 2, vector baseline** (local `nomic-embed-text`, $0). Retrieval only: did the search fetch the CIs needed to answer? recall@n looks at as many results as the answer has CIs, so a perfect search scores 1.0. Full table and per-question rows: [`results/`](results/).
+
+| Question type | Questions | recall@10 | recall@n |
+|---|---:|---:|---:|
+| Lookup | 10 | 1.00 | 0.90 |
+| Impact (downstream) | 10 + 1 | 0.30 | 0.05 |
+| Root cause (upstream) | 10 | 0.38 | 0.15 |
+| Counting | 9 | 0.53 | 0.46 |
+| Clean wording | 29 + 1 | 0.57 | 0.43 |
+| Messy wording | 10 | 0.51 | 0.25 |
+| **All** | **39 + 1** | **0.56** | **0.39** |
+
+"+ 1" is E16, the orphan: its right answer is *nothing*, which recall can't score, and a vector search always returns something.
+
+What it shows:
+- **Lookups are easy.** All 10 targets are in the top 10, and 9 are ranked first (MRR 0.95).
+- **Multi-hop questions fail.** On 16 of the 21 impact and root-cause questions, the top result is the CI the question names, not the answer. The answer is several hops away, and similarity can't walk. "If qf-san-n-03 fails, which business services are affected?" finds none of the 12 services.
+- **Messy wording hurts.** Recall@n drops from 0.43 to 0.25.
+- **Counting is mixed, and was never really possible.** "How many physical servers?" fetches all 16, because the documents say "physical server". "How many CIs are marked retired?" fetches none of the 4, even though their documents say "Status: retired": one word in a 30-word document barely moves the vector. Either way, a search returns CIs, not a number.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
-- [ ] **Level 2: Vector baseline.** Vector search over the CMDB records, scored on the exam
+- [x] **Level 2: Vector baseline.** Each CI as a text document with its direct links, embedded locally with nomic-embed-text, scored on the exam with Mayank's `recall_at_k`
 - [ ] **Level 3: Graph search.** Answer by walking the graph (breadth-first search for impact and root cause)
 - [ ] **Level 4: Entity extraction.** Pull CIs out of synthetic runbooks and incident notes and link them to the graph
 - [ ] **Level 5: Answer and cite.** Answers that cite the graph paths they used
@@ -78,6 +100,7 @@ uv run python scripts/generate_cmdb.py   # rebuild the CMDB in data/ (same seed,
 uv run python scripts/build_exam.py      # rebuild the exam from the CMDB
 uv run python scripts/build_documents.py # rebuild the CI text documents
 uv run python scripts/search.py "where is the booking database?"   # vector search (needs Ollama + nomic-embed-text)
+uv run python scripts/run_vector_baseline.py   # score the vector baseline on the exam, into results/
 uv run pytest                     # run the tests
 ```
 
