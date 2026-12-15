@@ -1,0 +1,72 @@
+"""The held-out exam: 10 new messy questions to test the linking and parsing rules fairly.
+
+The rules were written with the 40-question exam in view. Here the targets and answers are
+fixed first, the rules are frozen, and only then does Mayank write the wording.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import random
+from pathlib import Path
+
+import networkx as nx
+
+from cmdb_graph_rag.exam import CLASS_LABEL, counting, dependency_graph, impact, lookup, root_cause, touches_hidden
+
+HELDOUT_SEED = 20261215
+RULE_FILES = ["linking.py", "intent.py"]
+SITES = ["North DC", "South DC", "Cloud Region A"]
+
+
+def rules_fingerprint() -> str:
+    """A hash of the rule files' text (line endings ignored), to show they haven't changed."""
+    here = Path(__file__).parent
+    text = "".join((here / f).read_text(encoding="utf-8") for f in RULE_FILES)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[str, bool], exam: list[dict]) -> list[dict]:
+    """10 slots with the answer filled in and no question yet.
+
+    Virtual machines and physical hosts are left out as targets: with names like
+    qf-vm-n-033, nobody has a nickname for them. Walk answers need at least 2 CIs and no two
+    slots share an answer, so linking to the wrong CI is unlikely to score by luck (as M03 did).
+    """
+    rng = random.Random(HELDOUT_SEED)
+    deps = dependency_graph(graph)
+    deps_full = deps.copy()
+    deps_full.add_edges_from((r["source"], r["target"]) for r in hidden)
+    used = {q["target"] for q in exam if q.get("target")} | {ci for ids in mess.values() for ci in ids}
+    used_filters = [q["filters"] for q in exam if q["type"] == "counting"]
+
+    def pick(cls, accept=lambda d: True):
+        ci = rng.choice(sorted(i for i, d in graph.nodes(data=True) if d["class"] == cls and i not in used and accept(d)))
+        used.add(ci)
+        return ci
+
+    answers_seen = []
+
+    def usable(make):
+        while True:
+            q = make()
+            if (len(q["answer_ids"]) >= 2 and q["answer_ids"] not in answers_seen
+                    and not touches_hidden(deps_full, deps, graph, q)):
+                answers_seen.append(q["answer_ids"])
+                return q
+
+    slots = [usable(lambda: impact(graph, deps, pick(cls), "business_service", groups))
+             for cls in ("storage", "database", "application")]
+    slots += [usable(lambda: root_cause(graph, deps, pick(cls), wanted, groups))
+              for cls, wanted in (("application", "database"), ("business_service", "app_server"), ("application", "storage"))]
+    slots += [lookup(graph, pick("app_server"), "location", groups), lookup(graph, pick("application"), "owner_group", groups)]
+    while len(slots) < 10:
+        cls, site = rng.choice(["database", "app_server", "network_device", "storage", "load_balancer"]), rng.choice(SITES)
+        q = counting(graph, {"class": cls, "location": site}, f"How many {CLASS_LABEL[cls]} are in {site}?")
+        if q["answer_ids"] and q["filters"] not in used_filters:
+            used_filters.append(q["filters"])
+            slots.append(q)
+
+    for n, q in enumerate(slots, 1):
+        q.update(id=f"H{n:02d}", template=q.pop("question"), question=None, written_by="Mayank", style="messy")
+    return slots
