@@ -44,4 +44,15 @@ def depends_on(graph: nx.DiGraph, ci: str) -> set[str]:
     - Remember what you've visited (the loop again).
     - Don't include `ci` itself.
     """
-    raise NotImplementedError("Mayank's boss fight: write the upstream walk here")
+    visited = {ci}
+    queue = deque([ci])
+    while queue:
+        node = queue.popleft()
+        for needed in graph.successors(node):                          # 1: what does node point AT?
+            if graph.edges[node, needed]["type"] == "connects_to":  # 2, 3: which way does the arrow run?
+                continue
+            if needed in visited:
+                continue
+            visited.add(needed)
+            queue.append(needed)
+    return visited - {ci}
