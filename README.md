@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 2 done: the vector baseline finds the CI you name, but not what depends on it (results below). Level 3, graph search, is next.
+> **Status:** Level 3 done: graph search answers the multi-hop questions vector search can't, on an exam its rules have already seen (results and caveats below). Level 4, entity extraction, is next.
 
 ## The question
 
@@ -77,11 +77,32 @@ What it shows:
 - **Messy wording hurts.** Recall@n drops from 0.43 to 0.25.
 - **Counting is mixed, and was never really possible.** "How many physical servers?" fetches all 16, because the documents say "physical server". "How many CIs are marked retired?" fetches none of the 4, even though their documents say "Status: retired": one word in a 30-word document barely moves the vector. Either way, a search returns CIs, not a number.
 
+**Level 3, graph search** ($0, no AI in the answer step). Find the CI by name, read the question with keyword rules, then walk the graph with `impacted_by` or `depends_on`.
+
+| Question type | Questions | Vector recall@n | Graph recall@n | Graph exactly right |
+|---|---:|---:|---:|---:|
+| Lookup | 10 | 0.90 | 1.00 | 10 |
+| Impact (downstream) | 11 | 0.05 | 0.90 | 10 |
+| Root cause (upstream) | 10 | 0.15 | 1.00 | 10 |
+| Counting | 9 | 0.46 | 1.00 | 9 |
+| Clean wording | 30 | 0.43 | 1.00 | 30 |
+| Messy wording | 10 | 0.25 | 0.90 | 9 |
+| **All** | **40** | **0.39** | **0.97** | **39** |
+
+"Exactly right" means the right CIs, no extras, and the right value. It includes E16, where the graph can answer "nothing is affected".
+
+Read these numbers with care:
+- **The exam favours the graph.** Its answers were computed from this same graph, so once the CI and the question are understood, the walk is right by construction. What's really being tested is understanding the question. A real CMDB has missing links; Level 4 tests that.
+- **It isn't a blind test.** The name-matching and keyword rules were written with all 40 questions in view. New, unseen questions are needed for a fair score.
+- **One right answer is luck.** M03 was matched to the wrong CI, which happens to affect the same service. Counting only sound answers, the score is 38.
+- **The miss is M02** ("the cloud storage page is red..."): the rules read "storage" as the kind of CI to return.
+- **Lookup and counting wins aren't about the graph.** They come from reading structured records. The graph itself earns its place on impact and root cause.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
 - [x] **Level 2: Vector baseline.** Each CI as a text document with its direct links, embedded locally with nomic-embed-text, scored on the exam with Mayank's `recall_at_k`
-- [ ] **Level 3: Graph search.** Answer by walking the graph (breadth-first search for impact and root cause)
+- [x] **Level 3: Graph search.** Find the CI, read the question, then walk the graph with Mayank's `impacted_by` and `depends_on`
 - [ ] **Level 4: Entity extraction.** Pull CIs out of synthetic runbooks and incident notes and link them to the graph
 - [ ] **Level 5: Answer and cite.** Answers that cite the graph paths they used
 - [ ] **Level 6: Router.** Pick vector or graph per question, and measure whether routing beats either alone
@@ -101,6 +122,7 @@ uv run python scripts/build_exam.py      # rebuild the exam from the CMDB
 uv run python scripts/build_documents.py # rebuild the CI text documents
 uv run python scripts/search.py "where is the booking database?"   # vector search (needs Ollama + nomic-embed-text)
 uv run python scripts/run_vector_baseline.py   # score the vector baseline on the exam, into results/
+uv run python scripts/run_graph_search.py      # score graph search and compare, into results/
 uv run pytest                     # run the tests
 ```
 
