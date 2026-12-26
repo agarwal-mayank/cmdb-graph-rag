@@ -1,0 +1,13 @@
+{
+  "_written_by": "Mayank's wording, minimally clarified by Claude (26 Dec 2026): only the missing CI detail or answer type added to H01, H03-H07, H09",
+  "H01": "We are seeing an alarm in North Storage array 01. Is there any impact ?",
+  "H02": "It seems a DB needs to be restarted , the one supporting integration hub. Is there any impact ?",
+  "H03": "Seems like Hr manager cannot login into the HR system. Which services are impacted ?",
+  "H04": "The dashboard is listing old numbers for director and managers , can we do the rca, which databases are behind the dashboards ?",
+  "H05": "The handheld scanners not working properly in the warehouse , which app servers is the warehouse service running on ?",
+  "H06": "The call center folks are reporting multiple calls being dropped, could any storage arrays behind the call centre tool be the cause ?",
+  "H07": "We got a query to know the location of vehicle tracking API server.",
+  "H08": "We are looking to assign a defect for fuel card application.",
+  "H09": "How many network devices we have in the DC in North ?",
+  "H10": "Can we get a number of databased hosted in North DC?"
+}

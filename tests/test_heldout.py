@@ -48,3 +48,12 @@ def test_rules_have_not_changed_since_sealing():
 def test_the_rules_never_read_the_held_out_files():
     for f in [*RULE_FILES, "graph_search.py"]:
         assert "heldout" not in (ROOT / "src" / "cmdb_graph_rag" / f).read_text(encoding="utf-8")
+
+
+def test_both_wordings_cover_all_ten_and_the_fixed_copy_only_adds():
+    texts = [json.loads((DATA / f).read_text(encoding="utf-8")) for f in ("heldout_wording.json", "heldout_wording_clarified.json")]
+    for t in texts:
+        assert sorted(k for k in t if not k.startswith("_")) == [f"H{n:02d}" for n in range(1, 11)]
+    as_written, clarified = texts
+    assert [k for k in as_written if as_written[k] != clarified[k] and not k.startswith("_")] == \
+        ["H01", "H03", "H04", "H05", "H06", "H07", "H09"]
