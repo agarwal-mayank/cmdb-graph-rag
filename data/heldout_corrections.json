@@ -1,0 +1,8 @@
+{
+  "_why": "Answer-key corrections after domain review by Mayank, made after scoring (26 Dec 2026). The sealed slots in heldout_slots.jsonl are left as they were; these are applied on top, and the original scores stay in results/reader.md.",
+  "H08": {
+    "attribute": "support_group",
+    "answer_value": "Application Support",
+    "reason": "\"Assign a defect\" goes to the support group, not the owner group (Mayank). The slot was generated as \"Which group owns Quill Fuel?\", but his wording asks who takes the defect."
+  }
+}

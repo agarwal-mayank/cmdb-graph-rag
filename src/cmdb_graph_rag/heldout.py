@@ -70,3 +70,17 @@ def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[
     for n, q in enumerate(slots, 1):
         q.update(id=f"H{n:02d}", template=q.pop("question"), question=None, written_by="Mayank", style="messy")
     return slots
+
+
+def apply_corrections(slots: list[dict], corrections: dict) -> list[dict]:
+    """The sealed slots with answer-key corrections applied on top (data/heldout_corrections.json).
+
+    Only the attribute and the answer can change; the targets and the questions can't.
+    """
+    out = []
+    for q in slots:
+        fix = corrections.get(q["id"])
+        if fix:
+            q = {**q, **{k: fix[k] for k in ("attribute", "answer_value") if k in fix}, "corrected": fix["reason"]}
+        out.append(q)
+    return out

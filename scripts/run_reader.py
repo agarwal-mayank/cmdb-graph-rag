@@ -2,6 +2,7 @@
 
     uv run python scripts/run_reader.py --count     # free: count real tokens, print a quote
     uv run python scripts/run_reader.py --run       # paid: the one approved run, hard stop at $1
+    uv run python scripts/run_reader.py --rescore   # free: re-grade the saved readings against the corrected key
 
 Three ways of showing Haiku the CIs, on the 40 exam questions and the 10 held-out ones
 (as written, and clarified): (0) all 250 cards, (1) vector top 10, (2) 70/30 hybrid top 10.
@@ -26,6 +27,7 @@ from cmdb_graph_rag.candidates import KeywordIndex, hybrid
 from cmdb_graph_rag.cmdb import DATA_DIR, load_graph, read_jsonl
 from cmdb_graph_rag.exam import fill_messy
 from cmdb_graph_rag.graph_search import answer
+from cmdb_graph_rag.heldout import apply_corrections
 from cmdb_graph_rag.reader import MAX_TOKENS, MODEL, build_request, to_intent
 from cmdb_graph_rag.scoring import score_question
 from cmdb_graph_rag.vector_search import OllamaEmbedder, VectorIndex, load_or_build_vectors
@@ -57,9 +59,13 @@ def cost(usage) -> float:
             + usage.output_tokens * PRICE["output"]) / 1_000_000
 
 
-def question_sets():
+def question_sets(corrected=False):
     sets = {"exam": read_jsonl(DATA_DIR / "exam.jsonl")}
     slots = read_jsonl(DATA_DIR / "heldout_slots.jsonl")
+    if corrected:
+        fixes = json.loads((DATA_DIR / "heldout_corrections.json").read_text(encoding="utf-8"))
+        fixes.pop("_why", None)
+        slots = apply_corrections(slots, fixes)
     for name, file in [("heldout_as_written", "heldout_wording.json"), ("heldout_clarified", "heldout_wording_clarified.json")]:
         texts = json.loads((DATA_DIR / file).read_text(encoding="utf-8"))
         texts.pop("_written_by", None)
@@ -172,7 +178,7 @@ def run(client, graph, groups, documents, sets, vector, keyword):
     write_table(rows, log)
 
 
-def write_table(rows, log):
+def write_table(rows, log, name="reader", note=""):
     sets = ["exam", "heldout_as_written", "heldout_clarified"]
     labels = {"exam": "Exam (40)", "heldout_as_written": "Held-out as written (10)", "heldout_clarified": "Held-out clarified (10)"}
     lines = ["| Questions | Reader | Exactly right | Sound | Graph recall@n | Read right | Linked right |",
@@ -192,9 +198,37 @@ def write_table(rows, log):
             f"anthropic SDK {log['sdk']}. {log['calls']} calls, ${log['usd_spent']:.4f} spent (cap ${log['cap_usd']:.2f})."
             + (f" {log['stopped']}." if log["stopped"] else "") + "\n\n"
             "Read with care: the reader's instructions were written with the exam and these held-out questions in view, "
-            "so this is not a blind test. A fresh held-out set is.\n\n")
-    (ROOT / "results" / "reader.md").write_text(head + table + "\n", encoding="utf-8", newline="\n")
+            "so this is not a blind test. A fresh held-out set is.\n\n" + note)
+    (ROOT / "results" / f"{name}.md").write_text(head + table + "\n", encoding="utf-8", newline="\n")
     print(head + table)
+
+
+def rescore(graph, groups, vector):
+    """Free: grade the saved Haiku readings (and the keyword rules again) against the corrected answer key.
+
+    No API calls: each saved reading's intent and CIs go through the same graph walk.
+    """
+    log = json.loads((ROOT / "results" / "reader_run.json").read_text(encoding="utf-8"))
+    sets = question_sets(corrected=True)
+    by_id = {(name, q["id"]): q for name, qs in sets.items() for q in qs}
+    rows = []
+    for old in read_jsonl(ROOT / "results" / "reader.jsonl"):
+        q = by_id[(old["set"], old["id"])]
+        if old["option"] == "keyword_rules":
+            r = answer(q["question"], graph, groups, vector)
+        elif old["status"].startswith("reader_failed"):
+            rows.append(old)
+            continue
+        else:
+            r = answer(q["question"], graph, groups, intent=old["intent"], linked_ids=old["linked"])
+        rows.append({**old, **grade(q, r)})
+    with (ROOT / "results" / "reader_corrected.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    fixed = [f"{q['id']} ({q['corrected']})" for q in sets["heldout_as_written"] if q.get("corrected")]
+    note = ("**Corrected answer key.** Re-graded from the saved readings, no new API calls. Answer-key corrections after "
+            "domain review by Mayank, made after scoring: " + "; ".join(fixed) + " Original scores: results/reader.md.\n\n")
+    write_table(rows, log, name="reader_corrected", note=note)
 
 
 def main() -> None:
@@ -202,8 +236,16 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--count", action="store_true", help="free: count tokens and quote")
     mode.add_argument("--run", action="store_true", help="paid: the approved run")
+    mode.add_argument("--rescore", action="store_true", help="free: re-grade saved readings against the corrected key")
     args = parser.parse_args()
 
+    if args.rescore:
+        graph = load_graph(DATA_DIR)
+        groups = {g["name"]: g["active"] for g in read_jsonl(DATA_DIR / "groups.jsonl")}
+        documents = read_jsonl(DATA_DIR / "ci_documents.jsonl")
+        embedder = OllamaEmbedder()
+        rescore(graph, groups, VectorIndex(embedder, load_or_build_vectors(embedder, documents, ROOT / "runs" / "vectors")))
+        return
     load_env()
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit("No ANTHROPIC_API_KEY in the environment or .env.")

@@ -8,7 +8,7 @@ import networkx as nx
 
 from cmdb_graph_rag.cmdb import load_graph, read_jsonl
 from cmdb_graph_rag.exam import dependency_graph
-from cmdb_graph_rag.heldout import RULE_FILES, build_slots, rules_fingerprint
+from cmdb_graph_rag.heldout import RULE_FILES, apply_corrections, build_slots, rules_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -57,3 +57,17 @@ def test_both_wordings_cover_all_ten_and_the_fixed_copy_only_adds():
     as_written, clarified = texts
     assert [k for k in as_written if as_written[k] != clarified[k] and not k.startswith("_")] == \
         ["H01", "H03", "H04", "H05", "H06", "H07", "H09"]
+
+
+def test_corrections_only_change_the_answer_and_match_the_graph():
+    corrections = json.loads((DATA / "heldout_corrections.json").read_text(encoding="utf-8"))
+    corrections.pop("_why")
+    graph = load_graph(DATA)
+    fixed = apply_corrections(SLOTS, corrections)
+    for before, after in zip(SLOTS, fixed):
+        changed = {k for k in after if before.get(k) != after[k]}
+        if before["id"] in corrections:
+            assert changed <= {"attribute", "answer_value", "corrected"}
+            assert after["answer_value"] == graph.nodes[after["target"]][after["attribute"]]
+        else:
+            assert after == before
