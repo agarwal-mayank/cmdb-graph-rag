@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 3 done: graph search answers the multi-hop questions vector search can't, on an exam its rules have already seen (results and caveats below). Level 4, entity extraction, is next.
+> **Status:** Level 3 done. Graph search wins on the exam its rules were written against, but on 10 unseen questions the keyword rules collapse (see the held-out check). Level 4, entity extraction, is next.
 
 ## The question
 
@@ -98,6 +98,20 @@ Read these numbers with care:
 - **The miss is M02** ("the cloud storage page is red..."): the rules read "storage" as the kind of CI to return.
 - **Lookup and counting wins aren't about the graph.** They come from reading structured records. The graph itself earns its place on impact and root cause.
 
+**Held-out check** (#30, $0). The rules above were written with the exam in view. So Mayank wrote 10 new questions after the targets, answers and rules were sealed, and each version was scored once.
+
+| Version | Vector recall@n | Graph recall@n | Graph exactly right | Sound (right CI too) |
+|---|---:|---:|---:|---:|
+| As Mayank wrote them | 0.32 | 0.00 | 0 of 10 | 0 |
+| Minimally clarified (the CI detail or answer type added to 7) | 0.43 | 0.29 | 2 of 10 | 1 |
+
+**On unseen wording, the rules collapse, and vector search does better than graph search.** The graph walk itself never failed. The miss was always in the step before it:
+- **Reading the question:** real tickets don't use the cue words the rules know. "Is there any impact?", "can we do the RCA?", "assign a defect" and "the DC in North" match no rule. "databased" (a typo) loses the class.
+- **Finding the CI:** descriptions like "the one supporting integration hub", "the dashboard" or "vehicle tracking server" contain no CI name, and the vector fallback picked the wrong CI.
+- **Underspecified as written:** several tickets say what's wrong but not what to return.
+
+So the 39 of 40 above measures how well the rules fit the exam, not how well they read people. The fix isn't more rules tuned to these 10. It's a better reader, such as Haiku in Level 5 or 6, tested on another unseen set.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -123,6 +137,7 @@ uv run python scripts/build_documents.py # rebuild the CI text documents
 uv run python scripts/search.py "where is the booking database?"   # vector search (needs Ollama + nomic-embed-text)
 uv run python scripts/run_vector_baseline.py   # score the vector baseline on the exam, into results/
 uv run python scripts/run_graph_search.py      # score graph search and compare, into results/
+uv run python scripts/run_heldout.py           # score the sealed held-out questions, into results/
 uv run pytest                     # run the tests
 ```
 
