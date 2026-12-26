@@ -1,0 +1,13 @@
+{
+  "_written_by": "Mayank, exactly as written (26 Dec 2026)",
+  "H01": "We are seeing an alarm in North Storage. Is there any impact ?",
+  "H02": "It seems a DB needs to be restarted , the one supporting integration hub. Is there any impact ?",
+  "H03": "Seems like Hr manager cannot login into the system. Can you check ?",
+  "H04": "The dashboard is listing old numbers for director and managers , can we do the rca ?",
+  "H05": "The handheld scanners not working properly in the warehouse , can we determine the cause ?",
+  "H06": "The call center folks are reporting multiple calls being dropped, can we check this ?",
+  "H07": "We got a query to know the location of vehicle tracking server.",
+  "H08": "We are looking to assign a defect for fuel card application.",
+  "H09": "How many devices we have in the DC in North ?",
+  "H10": "Can we get a number of databased hosted in North DC?"
+}
