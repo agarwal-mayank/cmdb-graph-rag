@@ -4,15 +4,18 @@ Saved Haiku readings (all 250 CIs, corrected key), replayed with `needs_clarific
 
 | Questions | Right before | Asked | Fixed by the question | Asked when already right | Right after |
 |---|---:|---:|---:|---:|---:|
-| exam (40) | 38 | 3 | 0 | 2 | 38 |
+| exam (40) | 38 | 2 | 0 | 1 | 38 |
 | Set 1 as written (10) | 5 | 6 | 3 | 1 | 8 |
 | Set 1 clarified (10) | 9 | 1 | 0 | 0 | 9 |
 | Set 2 as written (10) | 6 | 4 | 3 | 0 | 9 |
 | Set 2 clarified (10) | 9 | 0 | 0 | 0 | 9 |
 
+Data-quality warnings shown to the user:
+
+- exam E08: possible duplicate: 2 CIs named qf-vm-n-006; the CMDB should be cleaned
+
 | Set | Question | Asked | Buttons | Scripted click | Right after |
 |---|---|---|---|---|---|
-| exam | E08 | Which one do you mean? | qf-vm-n-006, qf-vm-n-006, none of these | qf-vm-n-006 | yes |
 | exam | M02 | Which one do you mean? | qf-blob-c-01, qf-blob-c-02, qf-blob-c-03, none of these | qf-blob-c-01 | yes |
 | exam | M03 | Which one do you mean? | Bill Customers, Ombrell Billing, none of these | none of these | no |
 | heldout_as_written | H01 | Which one do you mean? | qf-san-n-01, qf-san-n-02, qf-san-n-03, qf-san-n-04, qf-san-n-05, none of these | qf-san-n-01 | yes |

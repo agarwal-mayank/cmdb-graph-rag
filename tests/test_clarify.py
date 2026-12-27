@@ -87,3 +87,43 @@ def test_choosing_a_kind_fills_the_blank():
     assert apply_click(r, "which_kind", "databases", small_graph())["intent"]["answer_class"] == "database"
     switched = apply_click(r, "which_kind", "what it affects instead", small_graph())["intent"]
     assert (switched["type"], switched["answer_class"]) == ("impact", "business_service")
+
+
+def twins_graph():
+    g = nx.DiGraph()
+    g.add_node("CI0137", name="qf-vm-n-006", environment="test", source="discovery", location="North DC")
+    g.add_node("CI0194", name="qf-vm-n-006", environment="production", source="import", location="North DC")
+    g.add_node("CI0199", name="qf-vm-n-007", environment="production", source="import", location="North DC")
+    return g
+
+
+def test_clashing_names_get_the_details_that_differ_and_a_warning():  # E08: the planted duplicate
+    from cmdb_graph_rag.clarify import ci_labels
+    labels, warnings = ci_labels(["CI0137", "CI0194", "CI0199"], twins_graph())
+    assert labels == ["qf-vm-n-006 (test, discovery)", "qf-vm-n-006 (production, import)", "qf-vm-n-007"]
+    assert warnings == ["possible duplicate: 2 CIs named qf-vm-n-006; the CMDB should be cleaned"]
+
+
+def test_identical_twins_fall_back_to_the_id():
+    from cmdb_graph_rag.clarify import ci_labels
+    g = nx.DiGraph()
+    g.add_node("CI0001", name="x", environment="production")
+    g.add_node("CI0002", name="x", environment="production")
+    assert ci_labels(["CI0001", "CI0002"], g)[0] == ["x (CI0001)", "x (CI0002)"]
+
+
+def test_clicking_a_labelled_twin_keeps_only_that_one():
+    r = reading(ids=["CI0137", "CI0194"])
+    assert apply_click(r, "which_ci", "qf-vm-n-006 (production, import)", twins_graph())["ids"] == ["CI0194"]
+
+
+def test_a_lookup_where_every_candidate_agrees_needs_no_question():
+    from cmdb_graph_rag.clarify import candidates_agree
+    r = {**reading(ids=["CI0137", "CI0194"], type="lookup", answer_class=None)}
+    r["intent"]["attribute"] = "location"
+    assert candidates_agree(r, twins_graph())  # both in North DC
+    r["intent"]["attribute"] = "environment"
+    assert not candidates_agree(r, twins_graph())  # test vs production: ask
+    r = {**reading(ids=["CI0194", "CI0199"], type="lookup", answer_class=None)}
+    r["intent"]["attribute"] = "location"
+    assert not candidates_agree(r, twins_graph())  # different CIs, even in one place: ask

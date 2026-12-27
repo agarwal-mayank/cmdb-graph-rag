@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import run_heldout2  # noqa: E402
 from run_reader import grade, question_sets  # noqa: E402
 
-from cmdb_graph_rag.clarify import (KIND_LABELS, NONE_OF_THESE, apply_click,  # noqa: E402
+from cmdb_graph_rag.clarify import (KIND_LABELS, NONE_OF_THESE, apply_click, candidates_agree, ci_labels,  # noqa: E402
                                     needs_clarification, question_text)
 from cmdb_graph_rag.cmdb import DATA_DIR, load_graph, read_jsonl  # noqa: E402
 from cmdb_graph_rag.graph_search import answer  # noqa: E402
@@ -27,10 +27,11 @@ SETS = [("exam", "exam", "reader_corrected"), ("heldout_as_written", "Set 1 as w
         ("clarified", "Set 2 clarified", "heldout2")]
 
 
-def scripted_user(q, kind, buttons, graph):
+def scripted_user(q, kind, buttons, graph, options_ids=()):
     """Click what the answer key says the person meant. Eval only: the real system never sees the key."""
     if kind == "which_ci":
-        choice = graph.nodes[q["target"]]["name"] if q.get("target") else None
+        labels = dict(zip(options_ids, ci_labels(options_ids, graph)[0]))
+        choice = labels.get(q.get("target"))
     elif kind == "narrow":
         choice = graph.nodes[q["target"]].get("location") if q.get("target") else None
     elif q["type"] == "root_cause":
@@ -56,12 +57,16 @@ def main() -> None:
         reading = {"ids": r["linked"], "intent": r["intent"], "unsure": r.get("unsure", False)}
         before = r["exact"] and r["sound"]
         ask, kind, options = needs_clarification(reading)
-        row = {"set": r["set"], "id": r["id"], "question": q["question"], "right_before": before, "asked": ask}
+        warnings = ci_labels(reading["ids"], graph)[1]
+        if ask and candidates_agree(reading, graph):
+            ask = False  # every candidate gives the same answer: answer, and warn instead
+        row = {"set": r["set"], "id": r["id"], "question": q["question"], "right_before": before, "asked": ask,
+               "warnings": warnings}
         if not ask:
             rows.append({**row, "right_after": before})
             continue
         prompt, buttons = question_text(kind, options, reading, graph)
-        choice = scripted_user(q, kind, buttons, graph)
+        choice = scripted_user(q, kind, buttons, graph, [o for o in options if o in graph])
         new = apply_click(reading, kind, choice, graph)
         after = False
         if new is not None:
@@ -83,6 +88,8 @@ def main() -> None:
         out.append(f"| {label} ({len(g)}) | {sum(x['right_before'] for x in g)} | {sum(x['asked'] for x in g)} | "
                    f"{sum(x['asked'] and not x['right_before'] and x['right_after'] for x in g)} | "
                    f"{sum(x['asked'] and x['right_before'] for x in g)} | {sum(x['right_after'] for x in g)} |")
+    flagged = [x for x in rows if x["warnings"]]
+    out += ["", "Data-quality warnings shown to the user:", ""] + [f"- {x['set']} {x['id']}: {w}" for x in flagged for w in x["warnings"]]
     out += ["", "| Set | Question | Asked | Buttons | Scripted click | Right after |", "|---|---|---|---|---|---|"]
     for x in rows:
         if x["asked"]:

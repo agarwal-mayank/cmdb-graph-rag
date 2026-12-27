@@ -40,6 +40,31 @@ def needs_clarification(reading: dict) -> tuple[bool, str | None, list]:
     return False, None, []
 
 
+TIEBREAK_FIELDS = ["environment", "source", "location", "status"]
+
+
+def ci_labels(ids: list, graph) -> tuple[list[str], list[str]]:
+    """Button labels for CIs, plus warnings. Plain code, no model: the details come from the CMDB record.
+
+    Names that clash get the first fields that differ, e.g. "qf-vm-n-006 (test, discovery)".
+    If nothing differs, the CI id is the last resort. Either way a clash is flagged as a possible duplicate.
+    """
+    names = [graph.nodes[i]["name"] for i in ids]
+    labels, warnings = [], []
+    for i, name in zip(ids, names):
+        twins = [j for j, n in zip(ids, names) if n == name and j != i]
+        if not twins:
+            labels.append(name)
+            continue
+        differs = [f for f in TIEBREAK_FIELDS if any(graph.nodes[j].get(f) != graph.nodes[i].get(f) for j in twins)]
+        detail = ", ".join(str(graph.nodes[i].get(f)) for f in differs[:2]) if differs else i
+        labels.append(f"{name} ({detail})")
+        warning = f"possible duplicate: {len(twins) + 1} CIs named {name}; the CMDB should be cleaned"
+        if warning not in warnings:
+            warnings.append(warning)
+    return labels, warnings
+
+
 KIND_LABELS = {"database": "databases", "app_server": "app servers", "storage": "storage arrays", "host": "hosts",
                "everything": "everything it depends on", "impact instead": "what it affects instead"}
 
@@ -47,7 +72,10 @@ KIND_LABELS = {"database": "databases", "app_server": "app servers", "storage": 
 def question_text(kind: str, options: list, reading: dict, graph) -> tuple[str, list[str]]:
     """The question and its buttons, with CI names from the graph (Claude, #37)."""
     if kind == "which_ci":
-        return "Which one do you mean?", [graph.nodes[o]["name"] if o in graph else o for o in options]
+        ids = [o for o in options if o in graph]
+        labels, warnings = ci_labels(ids, graph)
+        text = "Which one do you mean?" + "".join(f" Warning: {w}." for w in warnings)
+        return text, labels + [o for o in options if o not in graph]
     if kind == "narrow":
         places = sorted({graph.nodes[i]["location"] for i in reading["ids"] if graph.nodes[i].get("location")})
         return f"{len(reading['ids'])} CIs fit. Where is it?", places + [NONE_OF_THESE]
@@ -61,7 +89,8 @@ def apply_click(reading: dict, kind: str, choice: str, graph) -> dict | None:
     if choice == NONE_OF_THESE:
         return None
     if kind == "which_ci":
-        ids = [i for i in reading["ids"] if graph.nodes[i]["name"] == choice]
+        labels, _ = ci_labels(reading["ids"], graph)
+        ids = [i for i, label in zip(reading["ids"], labels) if label == choice]
         return {**reading, "ids": ids} if ids else None
     if kind == "narrow":
         ids = [i for i in reading["ids"] if graph.nodes[i].get("location") == choice]
@@ -74,3 +103,17 @@ def apply_click(reading: dict, kind: str, choice: str, graph) -> dict | None:
             intent = {**reading["intent"], "answer_class": None if cls == "everything" else cls}
         return {**reading, "intent": intent}
     raise ValueError(kind)
+
+
+def candidates_agree(reading: dict, graph) -> bool:
+    """Duplicate records of one CI that give the same answer need no question (E08: both twins are in North DC).
+
+    Only for same-named twins: distinct CIs (H07: three different servers) are still asked about.
+    Answer it, and show the duplicate warning instead of making the user choose.
+    """
+    attribute = reading["intent"].get("attribute")
+    if reading["intent"]["type"] != "lookup" or not attribute or len(reading["ids"]) < 2:
+        return False
+    if len({graph.nodes[i]["name"] for i in reading["ids"]}) > 1:
+        return False
+    return len({graph.nodes[i].get(attribute) for i in reading["ids"]}) == 1
