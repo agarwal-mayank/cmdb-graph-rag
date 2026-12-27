@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). On a blind test (held-out set 2), Haiku got 6 of 10 as written and 10 of 10 clarified.
+> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). On a blind test (held-out set 2), Haiku got 6 of 10 as written and 10 of 10 clarified. Findings, where the misses came from, caveats and best practices: [`docs/findings.md`](docs/findings.md).
 
 ## The question
 
