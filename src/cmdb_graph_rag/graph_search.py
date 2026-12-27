@@ -20,13 +20,17 @@ from cmdb_graph_rag.intent import parse
 from cmdb_graph_rag.linking import link
 
 
-def answer(question: str, graph: nx.DiGraph, groups: dict[str, bool], vector_index=None, intent: dict | None = None) -> dict:
+def answer(question: str, graph: nx.DiGraph, groups: dict[str, bool], vector_index=None, intent: dict | None = None,
+           linked_ids: list[str] | None = None) -> dict:
     """Return {"status", "ids", "value", "linked", "method", "intent", "warnings"}.
 
     `groups` maps a group's name to whether it's still active. Pass `intent` to skip the
-    keyword rules and use a known one (the "true intent" run in #24).
+    keyword rules and use a known one (the "true intent" run in #24). Pass `intent` and
+    `linked_ids` together to skip linking too: that's how Haiku's reading comes in (#32).
     """
-    if intent is None:
+    if intent is not None and linked_ids is not None:
+        linked = None if intent["type"] == "counting" else {"ids": sorted(linked_ids), "method": "reader", "warnings": []}
+    elif intent is None:
         # Counting questions name no CI, so check for one before trying to link.
         intent = parse(question)
         linked = None if intent["type"] == "counting" else link(question, graph, vector_index)

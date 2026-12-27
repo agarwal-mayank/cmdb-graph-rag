@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 3 done. Graph search wins on the exam its rules were written against, but on 10 unseen questions the keyword rules collapse (see the held-out check). Level 4, entity extraction, is next.
+> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). Not yet a blind test: a fresh held-out set is next.
 
 ## The question
 
@@ -112,6 +112,25 @@ Read these numbers with care:
 
 So the 39 of 40 above measures how well the rules fit the exam, not how well they read people. The fix isn't more rules tuned to these 10. It's a better reader, such as Haiku in Level 5 or 6, tested on another unseen set.
 
+**Haiku reads the question** (#32, $0.064 for all 180 calls). Claude Haiku 5.5 reads the question and fills in a fixed form (which CI, which type of question, which kind of answer, which filters). The code checks the form against the graph, and the same graph walk answers it. Three ways of showing Haiku the CIs were compared: all 250 CI cards in a cached prompt, a vector top 10, and a 70% vector + 30% keyword (BM25) top 10. Full table: [`results/reader.md`](results/reader.md).
+
+| Questions | Keyword rules | Haiku, all 250 CIs | Haiku, vector top 10 | Haiku, 70/30 top 10 |
+|---|---:|---:|---:|---:|
+| Exam (40) | 39 | 38 | 38 | 36 |
+| Held-out as written (10) | 0 | 4 → **5** | 2 → 3 | 2 → 3 |
+| Held-out clarified (10) | 2 | 8 → **9** | 7 → 8 | 7 → 8 |
+
+Exactly right, out of the number of questions. **Answer-key correction, made after scoring:** H08 ("We are looking to assign a defect for fuel card application") was keyed to the owner group, because its slot was generated as "Which group owns Quill Fuel?". Every Haiku option answered with the support group instead. On domain review, Mayank confirmed a defect is assigned to the support group, so the key was wrong, not the model. The sealed slots are unchanged; the fix sits in [`data/heldout_corrections.json`](data/heldout_corrections.json), and the saved readings were re-graded with no new API calls. The numbers left of each arrow are the original scores ([`results/reader.md`](results/reader.md)); the numbers right of it are corrected ([`results/reader_corrected.md`](results/reader_corrected.md)). The keyword rules didn't read H08 either way.
+
+What it shows:
+- **No shortlist is the simplest and the best here.** With all 250 CIs in the prompt, Haiku can't miss the right CI because a search step hid it. Prompt caching made the 28,000-token prompt cost about $0.0005 a question, close to the shortlists' $0.0003. A shortlist only pays off at a few thousand CIs.
+- **The 70/30 hybrid doesn't help on this job.** People describe CIs here ("the one supporting integration hub") instead of naming them, and keywords can't match a description. Fusing the rankings pushes some right CIs out of the top 10 (candidate recall: [`results/candidates.md`](results/candidates.md)).
+- **When Haiku was wrong, it said so.** With all 250 CIs, every miss in all 60 questions came with `unsure: true` and a reason. No miss was confident. That flag is what a router (Level 6) can use to ask the user instead of guessing.
+- **Most held-out misses as written are the question's fault, not the reader's.** "Can you check?" doesn't say whether to look for the cause or the impact, and "the dashboard" doesn't say which kind of CI to list. Once that detail was added, 9 of 10 were right (8 on the original key).
+- **The exam drop isn't the walk.** E26 ("How many physical servers?"): the form has no "physical" class, and Haiku didn't map it to hosts that aren't virtual. M03 is ambiguous ("billing" is a service and an app), and the rules only got it right by luck.
+
+Read with care: Haiku's instructions were written with these 60 questions in view, so this isn't a blind test either. A fresh held-out set is.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -126,7 +145,7 @@ Any LLM step uses Claude (Sonnet or Haiku).
 
 ## How to run
 
-Needs [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.11 and dependencies for you.
+Needs [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.11 and dependencies for you. Vector search needs [Ollama](https://ollama.com/) with `nomic-embed-text`. The Haiku run needs an Anthropic API key: copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY` (`.env` is git-ignored).
 
 ```powershell
 uv sync                           # install pinned dependencies
@@ -138,6 +157,10 @@ uv run python scripts/search.py "where is the booking database?"   # vector sear
 uv run python scripts/run_vector_baseline.py   # score the vector baseline on the exam, into results/
 uv run python scripts/run_graph_search.py      # score graph search and compare, into results/
 uv run python scripts/run_heldout.py           # score the sealed held-out questions, into results/
+uv run python scripts/run_candidates.py        # compare what Haiku would see: all CIs, vector or 70/30 shortlist ($0)
+uv run python scripts/run_reader.py --count    # count real tokens and quote the Haiku run (free, needs a key)
+uv run python scripts/run_reader.py --run      # the Haiku run (paid, stops at $1)
+uv run python scripts/run_reader.py --rescore  # re-grade the saved readings against the corrected key ($0)
 uv run pytest                     # run the tests
 ```
 
