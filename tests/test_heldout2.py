@@ -58,3 +58,15 @@ def test_reader_has_not_changed_since_sealing():
 def test_the_reader_never_reads_held_out_files():
     for f in [*READER_FILES, "graph_search.py"]:
         assert "heldout" not in (ROOT / "src" / "cmdb_graph_rag" / f).read_text(encoding="utf-8")
+
+
+def test_both_wordings_cover_all_ten_and_the_clarified_copy_only_adds():
+    texts = [json.loads((DATA / f).read_text(encoding="utf-8")) for f in ("heldout2_wording.json", "heldout2_wording_clarified.json")]
+    ids = [q["id"] for q in SLOTS]
+    for t in texts:
+        assert sorted(k for k in t if not k.startswith("_")) == ids
+    as_written, clarified = texts
+    changed = [k for k in ids if as_written[k] != clarified[k]]
+    assert changed == ["H2-01", "H2-04", "H2-05", "H2-06"]
+    for k in ("H2-04", "H2-05", "H2-06"):
+        assert clarified[k].startswith(as_written[k])  # only a clause added at the end
