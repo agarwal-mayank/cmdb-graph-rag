@@ -117,3 +117,18 @@ def candidates_agree(reading: dict, graph) -> bool:
     if len({graph.nodes[i]["name"] for i in reading["ids"]}) > 1:
         return False
     return len({graph.nodes[i].get(attribute) for i in reading["ids"]}) == 1
+
+
+def one_screen(reading: dict) -> list[tuple[str, list]]:
+    """Every blank to ask about, all on one screen: still one follow-up (H04: which CI AND which kind).
+
+    Built on needs_clarification: its first question, then "which kind?" too if that blank is also empty.
+    """
+    ask, kind, options = needs_clarification(reading)
+    if not ask:
+        return []
+    questions = [(kind, options)]
+    intent = reading["intent"]
+    if kind != "which_kind" and intent["type"] == "root_cause" and intent["answer_class"] is None:
+        questions.append(("which_kind", KIND_OPTIONS))
+    return questions

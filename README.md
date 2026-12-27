@@ -147,6 +147,17 @@ What it shows:
 
 Ten questions is still a small test. Treat these as signs, not rates.
 
+**One clarifying question** (#37, $0). When a question is unclear, the system asks once before answering, with buttons, instead of guessing. Plain code decides, from Haiku's reading: *which one?* when several CIs fit (disambiguation), *what should I list?* when a cause question names no kind of CI (slot filling), both on one screen when both are missing. Every "which one?" offers "none of these"; same-named CIs get labels from their records ("qf-vm-n-006 (test, discovery)") and a duplicate warning. Haiku's "unsure" flag is logged, not a trigger: it caught nothing the other rules missed. Clicks are applied in code, so the replay of the saved readings needs no new calls. Full table: [`results/clarify.md`](results/clarify.md).
+
+| Questions | Right before | Asked | Fixed by the question | Asked when already right | Right after |
+|---|---:|---:|---:|---:|---:|
+| Exam (40) | 38 | 2 | 0 | 1 | 38 |
+| Set 1 as written | 5 | 6 | 4 | 1 | 9 |
+| Set 2 as written | 6 | 4 | 3 | 0 | 9 |
+| Both clarified sets (20) | 18 | 1 | 0 | 0 | 18 |
+
+As written, 11 of 20 become 18 of 20 with one follow-up. Not blind: every question here was seen before the rules were written. The two left (H05, H2-04) are a confidently picked wrong CI, which no rule can see: that needs Haiku to name its alternatives.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -179,6 +190,7 @@ uv run python scripts/run_reader.py --run      # the Haiku run (paid, stops at $
 uv run python scripts/run_reader.py --rescore  # re-grade the saved readings against the corrected key ($0)
 uv run python scripts/build_heldout2.py        # seal held-out set 2 and the reader's fingerprint (refuses once wording exists)
 uv run python scripts/run_heldout2.py --count  # quote the set-2 run (free); --run to run it once (paid, stops at $1)
+uv run python scripts/run_clarify.py           # replay the saved readings with one clarifying question ($0)
 uv run pytest                     # run the tests
 ```
 

@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import run_heldout2  # noqa: E402
 from run_reader import grade, question_sets  # noqa: E402
 
-from cmdb_graph_rag.clarify import (KIND_LABELS, NONE_OF_THESE, apply_click, candidates_agree, ci_labels,  # noqa: E402
+from cmdb_graph_rag.clarify import (KIND_LABELS, NONE_OF_THESE, apply_click, candidates_agree, ci_labels, one_screen,  # noqa: E402
                                     needs_clarification, question_text)
 from cmdb_graph_rag.cmdb import DATA_DIR, load_graph, read_jsonl  # noqa: E402
 from cmdb_graph_rag.graph_search import answer  # noqa: E402
@@ -65,14 +65,18 @@ def main() -> None:
         if not ask:
             rows.append({**row, "right_after": before})
             continue
-        prompt, buttons = question_text(kind, options, reading, graph)
-        choice = scripted_user(q, kind, buttons, graph, [o for o in options if o in graph])
-        new = apply_click(reading, kind, choice, graph)
+        prompts, clicks, new = [], [], reading
+        for kind, options in one_screen(reading):  # one screen: every blank at once
+            prompt, buttons = question_text(kind, options, reading, graph)
+            choice = scripted_user(q, kind, buttons, graph, [o for o in options if o in graph])
+            prompts.append(f"{prompt} [{', '.join(buttons)}]")
+            clicks.append(choice)
+            new = apply_click(new, kind, choice, graph) if new is not None else None
         after = False
         if new is not None:
             g = grade(q, answer(q["question"], graph, groups, intent=new["intent"], linked_ids=new["ids"]))
             after = g["exact"] and g["sound"]
-        rows.append({**row, "kind": kind, "prompt": prompt, "buttons": buttons, "click": choice, "right_after": after})
+        rows.append({**row, "kind": kind, "prompt": " / ".join(prompts), "click": " + ".join(clicks), "right_after": after})
 
     with (ROOT / "results" / "clarify.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for row in rows:
@@ -90,10 +94,10 @@ def main() -> None:
                    f"{sum(x['asked'] and x['right_before'] for x in g)} | {sum(x['right_after'] for x in g)} |")
     flagged = [x for x in rows if x["warnings"]]
     out += ["", "Data-quality warnings shown to the user:", ""] + [f"- {x['set']} {x['id']}: {w}" for x in flagged for w in x["warnings"]]
-    out += ["", "| Set | Question | Asked | Buttons | Scripted click | Right after |", "|---|---|---|---|---|---|"]
+    out += ["", "| Set | Question | Asked [buttons] | Scripted click | Right after |", "|---|---|---|---|---|"]
     for x in rows:
         if x["asked"]:
-            out.append(f"| {x['set']} | {x['id']} | {x['prompt']} | {', '.join(x['buttons'])} | {x['click']} | "
+            out.append(f"| {x['set']} | {x['id']} | {x['prompt']} | {x['click']} | "
                        f"{'yes' if x['right_after'] else 'no'} |")
     (ROOT / "results" / "clarify.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(out))

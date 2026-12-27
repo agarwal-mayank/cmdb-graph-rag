@@ -127,3 +127,15 @@ def test_a_lookup_where_every_candidate_agrees_needs_no_question():
     r = {**reading(ids=["CI0194", "CI0199"], type="lookup", answer_class=None)}
     r["intent"]["attribute"] = "location"
     assert not candidates_agree(r, twins_graph())  # different CIs, even in one place: ask
+
+
+def test_two_blanks_go_on_one_screen():  # H04: "the dashboard ... can we do the rca?"
+    from cmdb_graph_rag.clarify import one_screen
+    r = reading(ids=["CI0012", "CI0042"], type="root_cause", answer_class=None)
+    assert [k for k, _ in one_screen(r)] == ["which_ci", "which_kind"]
+
+
+def test_one_blank_is_one_question_and_a_clear_question_none():
+    from cmdb_graph_rag.clarify import one_screen
+    assert [k for k, _ in one_screen(reading(type="root_cause", answer_class=None))] == ["which_kind"]
+    assert one_screen(reading()) == []
