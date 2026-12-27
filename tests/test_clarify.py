@@ -45,3 +45,45 @@ def test_which_one_comes_before_which_kind():
 
 def test_counting_never_asks_which_ci():  # counting has no CI ids
     assert needs_clarification(reading(ids=[], type="counting", answer_class=None)) == (False, None, [])
+
+
+import networkx as nx  # noqa: E402
+
+from cmdb_graph_rag.clarify import apply_click, question_text  # noqa: E402
+
+
+def small_graph():
+    g = nx.DiGraph()
+    for i, name, loc in [("CI0248", "qf-blob-c-01", "Cloud Region A"), ("CI0249", "qf-blob-c-02", "Cloud Region A"),
+                         ("CI0250", "qf-blob-c-03", "Cloud Region B")]:
+        g.add_node(i, name=name, location=loc)
+    return g
+
+
+def test_buttons_use_names_and_offer_none_of_these():
+    r = reading(ids=["CI0248", "CI0249", "CI0250"])
+    ask, kind, options = needs_clarification(r)
+    assert question_text(kind, options, r, small_graph())[1] == ["qf-blob-c-01", "qf-blob-c-02", "qf-blob-c-03", NONE_OF_THESE]
+
+
+def test_clicking_a_ci_keeps_only_that_ci():
+    r = reading(ids=["CI0248", "CI0249", "CI0250"])
+    assert apply_click(r, "which_ci", "qf-blob-c-03", small_graph())["ids"] == ["CI0250"]
+
+
+def test_none_of_these_gives_no_answer():
+    assert apply_click(reading(ids=["CI0248", "CI0249"]), "which_ci", NONE_OF_THESE, small_graph()) is None
+
+
+def test_narrowing_needs_one_ci_left():
+    g = small_graph()
+    r = reading(ids=["CI0248", "CI0249", "CI0250"])
+    assert apply_click(r, "narrow", "Cloud Region B", g)["ids"] == ["CI0250"]
+    assert apply_click(r, "narrow", "Cloud Region A", g) is None  # still two: no second follow-up
+
+
+def test_choosing_a_kind_fills_the_blank():
+    r = reading(type="root_cause", answer_class=None)
+    assert apply_click(r, "which_kind", "databases", small_graph())["intent"]["answer_class"] == "database"
+    switched = apply_click(r, "which_kind", "what it affects instead", small_graph())["intent"]
+    assert (switched["type"], switched["answer_class"]) == ("impact", "business_service")
