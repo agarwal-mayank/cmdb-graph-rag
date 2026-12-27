@@ -15,37 +15,50 @@ import networkx as nx
 from cmdb_graph_rag.exam import CLASS_LABEL, counting, dependency_graph, impact, lookup, root_cause, touches_hidden
 
 HELDOUT_SEED = 20261215
+HELDOUT2_SEED = 20261226  # set 2 (#34): a blind test for the Haiku reader
+# Set 1's impact targets were storage, database, application. Unused applications with a new
+# answer ran out, so set 2 asks about a network device instead (a switch or firewall going down).
+HELDOUT2_IMPACT_CLASSES = ("storage", "database", "network_device")
 RULE_FILES = ["linking.py", "intent.py"]
+READER_FILES = ["reader.py"]  # what set 2 freezes: Haiku's instructions and schema
 SITES = ["North DC", "South DC", "Cloud Region A"]
 
 
-def rules_fingerprint() -> str:
+def rules_fingerprint(files: list[str] = RULE_FILES) -> str:
     """A hash of the rule files' text (line endings ignored), to show they haven't changed."""
     here = Path(__file__).parent
-    text = "".join((here / f).read_text(encoding="utf-8") for f in RULE_FILES)
+    text = "".join((here / f).read_text(encoding="utf-8") for f in files)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[str, bool], exam: list[dict]) -> list[dict]:
+def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[str, bool], exam: list[dict],
+                seed: int = HELDOUT_SEED, earlier: list[dict] | None = None, prefix: str = "H",
+                impact_classes=("storage", "database", "application"),
+                root_cause_pairs=(("application", "database"), ("business_service", "app_server"), ("application", "storage"))) -> list[dict]:
     """10 slots with the answer filled in and no question yet.
+
+    `earlier` is every question already used (set 2 passes set 1 and the exam): their targets,
+    walk answers and counting filters are all avoided. With that many used, the CMDB runs short
+    of storage arrays with a new answer, so set 2 can choose other target classes.
 
     Virtual machines and physical hosts are left out as targets: with names like
     qf-vm-n-033, nobody has a nickname for them. Walk answers need at least 2 CIs and no two
     slots share an answer, so linking to the wrong CI is unlikely to score by luck (as M03 did).
     """
-    rng = random.Random(HELDOUT_SEED)
+    rng = random.Random(seed)
+    earlier = earlier or []
     deps = dependency_graph(graph)
     deps_full = deps.copy()
     deps_full.add_edges_from((r["source"], r["target"]) for r in hidden)
-    used = {q["target"] for q in exam if q.get("target")} | {ci for ids in mess.values() for ci in ids}
-    used_filters = [q["filters"] for q in exam if q["type"] == "counting"]
+    used = {q["target"] for q in exam + earlier if q.get("target")} | {ci for ids in mess.values() for ci in ids}
+    used_filters = [q["filters"] for q in exam + earlier if q["type"] == "counting"]
 
     def pick(cls, accept=lambda d: True):
         ci = rng.choice(sorted(i for i, d in graph.nodes(data=True) if d["class"] == cls and i not in used and accept(d)))
         used.add(ci)
         return ci
 
-    answers_seen = []
+    answers_seen = [q["answer_ids"] for q in earlier if q["type"] in ("impact", "root_cause")]
 
     def usable(make):
         while True:
@@ -56,9 +69,9 @@ def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[
                 return q
 
     slots = [usable(lambda: impact(graph, deps, pick(cls), "business_service", groups))
-             for cls in ("storage", "database", "application")]
+             for cls in impact_classes]
     slots += [usable(lambda: root_cause(graph, deps, pick(cls), wanted, groups))
-              for cls, wanted in (("application", "database"), ("business_service", "app_server"), ("application", "storage"))]
+              for cls, wanted in root_cause_pairs]
     slots += [lookup(graph, pick("app_server"), "location", groups), lookup(graph, pick("application"), "owner_group", groups)]
     while len(slots) < 10:
         cls, site = rng.choice(["database", "app_server", "network_device", "storage", "load_balancer"]), rng.choice(SITES)
@@ -68,7 +81,7 @@ def build_slots(graph: nx.DiGraph, hidden: list[dict], mess: dict, groups: dict[
             slots.append(q)
 
     for n, q in enumerate(slots, 1):
-        q.update(id=f"H{n:02d}", template=q.pop("question"), question=None, written_by="Mayank", style="messy")
+        q.update(id=f"{prefix}{n:02d}", template=q.pop("question"), question=None, written_by="Mayank", style="messy")
     return slots
 
 

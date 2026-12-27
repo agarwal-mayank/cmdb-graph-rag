@@ -1,0 +1,13 @@
+{
+  "_written_by": "Mayank's wording, minimally clarified by Claude (27 Dec 2026, at his invitation): only the missing CI detail or answer type added to H2-01, H2-04, H2-05, H2-06",
+  "H2-01": "We are seeing issues in cloud storage array 03 in region A, what all services might be impacted ?",
+  "H2-02": "The sign - in database seems to be down, can you assess the impact?",
+  "H2-03": "Switch one in North is down, what are the impacted services ?",
+  "H2-04": "The vehicle - tracking API is not responding, can we check the root cause ? Which databases does it depend on ?",
+  "H2-05": "The staff email is not working, can we check the root cause ? Which app servers does it depend on ?",
+  "H2-06": "The cutomer tracking portal is giving errors, can we check the root cause ? Which storage arrays does it depend on ?",
+  "H2-07": "Where is route planning API server located ?",
+  "H2-08": "Who owns the freight rates app ? We need some approval regarding a change to its server.",
+  "H2-09": "How many app servers are there in North DC?",
+  "H2-10": "Can you let me know the number of databases in South DC?"
+}

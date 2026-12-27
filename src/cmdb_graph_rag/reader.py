@@ -76,7 +76,7 @@ to list. If the question names none, use {DEFAULT_IMPACT_CLASS} (what users feel
 - root_cause: something is misbehaving; what does it depend on that could be the cause? \
 answer_class is the kind of CI to list, or null for everything it depends on.
 - counting: how many CIs match some filters. ci_ids is empty; set only the filters the question \
-asks for and leave the rest null.
+asks for and leave the rest null. Physical servers and virtual machines are both class host: a physical server is a host with virtual false, a VM a host with virtual true.
 
 ci_ids: the CI or CIs the question is about, chosen only from the catalogue by id. People \
 describe CIs instead of naming them ("the DB behind the integration hub", "the HR system"), so \
