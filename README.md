@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). Not yet a blind test: a fresh held-out set is next.
+> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). On a blind test (held-out set 2), Haiku got 6 of 10 as written and 10 of 10 clarified.
 
 ## The question
 
@@ -131,6 +131,22 @@ What it shows:
 
 Read with care: Haiku's instructions were written with these 60 questions in view, so this isn't a blind test either. A fresh held-out set is.
 
+**Held-out set 2: the blind test** (#34, $0.013 for 20 calls). Ten more questions from a new seed, with no target, answer or filter used before. Haiku's instructions were frozen with a fingerprint *before* Mayank wrote the wording, and the run refuses to start if they've changed. Only the chosen option ran: all 250 CIs in the prompt. Full table: [`results/heldout2.md`](results/heldout2.md).
+
+| Version | Keyword rules | Haiku | Haiku, sound (right CI too) |
+|---|---:|---:|---:|
+| As Mayank wrote them | 3 of 10 | 6 of 10 | 6 |
+| Minimally clarified (H2-01, H2-04 to H2-06) | 6 of 10 | 10 of 10 | 9 |
+
+What it shows:
+- **The reader holds up on questions it has never seen.** 6 of 10 as written, against 3 for the rules, and 10 of 10 once the ticket says what to return.
+- **The as-written misses are the same kind as set 1.** "Can we check the root cause?" doesn't say what kind of CI to list, so Haiku returned *everything* the service depends on (40 and 64 CIs, H2-05 and H2-06). That's a fair reading of the ticket, but not the answer the key wants. "Cloud storage region A" covers three arrays, so Haiku took all three and said it was unsure (H2-01).
+- **One right answer is luck, and the description was ours.** H2-04 described QuillTrack API as "the vehicle-tracking API". It is really the parcel-tracking API, and it gets its data from Halvane Telematics, the vehicle-tracking app. Haiku chose Halvane Telematics, said it was unsure, and named QuillTrack API as the other candidate. In the clarified version, the two share the same databases, so the answer came out right with the wrong CI.
+- **The "unsure" flag is a signal, not a guarantee.** In set 1 every miss was flagged. Here H2-05 and H2-06 were confident: Haiku was sure *what* was being asked about, just not what to return. A router should treat "no answer class on a cause question" as a reason to ask.
+- **The rules did better than on set 1** (3 and 6, against 0 and 2), because this wording happened to use more of their cue words ("root cause", "owns", "how many"). Small sets swing.
+
+Ten questions is still a small test. Treat these as signs, not rates.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -161,6 +177,8 @@ uv run python scripts/run_candidates.py        # compare what Haiku would see: a
 uv run python scripts/run_reader.py --count    # count real tokens and quote the Haiku run (free, needs a key)
 uv run python scripts/run_reader.py --run      # the Haiku run (paid, stops at $1)
 uv run python scripts/run_reader.py --rescore  # re-grade the saved readings against the corrected key ($0)
+uv run python scripts/build_heldout2.py        # seal held-out set 2 and the reader's fingerprint (refuses once wording exists)
+uv run python scripts/run_heldout2.py --count  # quote the set-2 run (free); --run to run it once (paid, stops at $1)
 uv run pytest                     # run the tests
 ```
 
