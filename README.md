@@ -2,7 +2,7 @@
 
 Knowledge-graph RAG on a synthetic CMDB: when does a graph beat vector search?
 
-> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). On a blind test (held-out set 2), Haiku got 6 of 10 as written and 10 of 10 clarified. Findings, where the misses came from, caveats and best practices: [`docs/findings.md`](docs/findings.md).
+> **Status:** Level 3 done, and the keyword rules are replaced by Claude Haiku reading the question (#32): 5 of 10 held-out questions exactly right as written (the rules got 0), 9 of 10 clarified (the rules got 2), for $0.03. Both counts include one answer-key correction made after scoring (H08, see below). On a blind test (held-out set 2), Haiku got 6 of 10 as written and 10 of 10 clarified. On the final blind test of the whole pipeline (set 3), 7 of 10 were right as written and 9 of 10 after one clarifying question, with no needless questions. Findings, where the misses came from, caveats and best practices: [`docs/findings.md`](docs/findings.md).
 
 ## The question
 
@@ -158,6 +158,20 @@ Ten questions is still a small test. Treat these as signs, not rates.
 
 As written, 11 of 20 become 18 of 20 with one follow-up. Not blind: every question here was seen before the rules were written. The two left (H05, H2-04) are a confidently picked wrong CI, which no rule can see: that needs Haiku to name its alternatives.
 
+**Held-out set 3: the blind test of the whole pipeline** (#40, $0.008 for 10 calls). Ten new questions, nothing used before. The reader, the clarifying rules and the graph walk were frozen with a fingerprint *before* Mayank wrote the wording, with no new features added first (an independent review advised against it). Full table: [`results/heldout3.md`](results/heldout3.md).
+
+| | Result |
+|---|---:|
+| Right as written | 7 of 10 |
+| Asked one follow-up | 3 |
+| Right after one follow-up | 9 of 10 |
+| Needless questions (asked when already right) | 0 |
+| Right CI missing from the buttons | 0 |
+
+- All three follow-ups were "what should I list?" on "can we check the root cause?" tickets, and the click fixed two of them.
+- The miss, H3-04: "The payroll app database is inaccessible" names the *database* as the broken thing, so Haiku took payroll-db-prod (and said it was unsure, naming payroll-db-rpt). The sealed slot was about the payroll *app*. The answer key wasn't changed after scoring; this counts as a miss.
+- The scripted user always clicks the right button, which flatters "right after". Ten questions on synthetic data: signs, not rates.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -191,6 +205,8 @@ uv run python scripts/run_reader.py --rescore  # re-grade the saved readings aga
 uv run python scripts/build_heldout2.py        # seal held-out set 2 and the reader's fingerprint (refuses once wording exists)
 uv run python scripts/run_heldout2.py --count  # quote the set-2 run (free); --run to run it once (paid, stops at $1)
 uv run python scripts/run_clarify.py           # replay the saved readings with one clarifying question ($0)
+uv run python scripts/build_heldout3.py        # seal set 3 and the system's fingerprint (refuses once wording exists)
+uv run python scripts/run_heldout3.py --count  # quote the set-3 run (free); --run to run it once (paid, stops at $1)
 uv run pytest                     # run the tests
 ```
 

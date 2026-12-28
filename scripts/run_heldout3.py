@@ -65,6 +65,7 @@ def score(q, reading, graph, groups):
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # the report has arrows; the Windows console defaults to cp1252
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--count", action="store_true")
