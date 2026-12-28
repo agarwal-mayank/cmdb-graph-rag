@@ -55,3 +55,8 @@ def test_system_has_not_changed_since_sealing():
 def test_the_system_never_reads_held_out_files():
     for f in SYSTEM_FILES:
         assert "heldout" not in (ROOT / "src" / "cmdb_graph_rag" / f).read_text(encoding="utf-8")
+
+
+def test_wording_covers_all_ten():
+    texts = json.loads((DATA / "heldout3_wording.json").read_text(encoding="utf-8"))
+    assert sorted(k for k in texts if not k.startswith("_")) == [q["id"] for q in SLOTS]
