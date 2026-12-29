@@ -48,6 +48,8 @@ Vector search is fine when the answer sits in one record (lookups). Once the ans
 
 **The graph walk itself never failed.** Every wrong answer came from the step before it: reading the question or picking the CI.
 
+**The blind test of the whole pipeline** (set 3, #40, [`heldout3.md`](../results/heldout3.md)): with the reader, the clarifying rules and the graph walk frozen before Mayank wrote the wording, **7 of 10 were right as written and 9 of 10 after one clarifying question**, with no needless questions and the right CI always among the buttons. The miss (H3-04) named the payroll *database* as broken while the slot was about the payroll *app*. This is the only number here not tuned on the questions it was scored on.
+
 ## 3. Where the misses came from
 
 Every held-out miss by Haiku (all 250 CIs), on both sets, as written and clarified, plus set 1's original H08 and set 2's lucky pass. Twelve in all.

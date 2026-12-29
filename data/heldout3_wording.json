@@ -1,0 +1,13 @@
+{
+  "_written_by": "Mayank, exactly as written (28 Dec 2026)",
+  "H3-01": "Storage Array 03 in south DC is down, what services might be impacted ?",
+  "H3-02": "The finance database in North DC is down, can we assess the impacted services ?",
+  "H3-03": "Switch 10 in North DC is malfunctioning. What might be impacted ?",
+  "H3-04": "The payroll app database in inaccessible. Can we check the root cause ?",
+  "H3-05": "The manage fleet app is not working correctly since morning, can we check the root cause ?",
+  "H3-06": "The management reports are not working, can we check why is it so ?",
+  "H3-07": "What is the location for the warehouse dock app ?",
+  "H3-08": "Who owns the timesheet app?",
+  "H3-09": "Do we know how many load balancers are there in North DC ?",
+  "H3-10": "Can we get a number of storage arrays in Cloud Region A?"
+}

@@ -19,6 +19,11 @@ HELDOUT2_SEED = 20261226  # set 2 (#34): a blind test for the Haiku reader
 # Set 1's impact targets were storage, database, application. Unused applications with a new
 # answer ran out, so set 2 asks about a network device instead (a switch or firewall going down).
 HELDOUT2_IMPACT_CLASSES = ("storage", "database", "network_device")
+HELDOUT3_SEED = 20261228  # set 3 (#40): a blind test of the reader and the clarifying question
+# With 60 questions used, no unused application has storage arrays with a new answer, so the
+# third root-cause question asks about a business service's storage instead (smallest change).
+HELDOUT3_ROOT_CAUSE_PAIRS = (("application", "database"), ("business_service", "app_server"), ("business_service", "storage"))
+SYSTEM_FILES = ["reader.py", "clarify.py", "graph_search.py"]  # what set 3 freezes
 RULE_FILES = ["linking.py", "intent.py"]
 READER_FILES = ["reader.py"]  # what set 2 freezes: Haiku's instructions and schema
 SITES = ["North DC", "South DC", "Cloud Region A"]

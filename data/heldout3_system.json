@@ -1,0 +1,9 @@
+{
+  "sealed_on": "2026-12-28",
+  "files": [
+    "reader.py",
+    "clarify.py",
+    "graph_search.py"
+  ],
+  "sha256": "f90532ace6a39336c7ab2377b52e6eeaf17542c17771d6cbec4ee0034f2e83b6"
+}
