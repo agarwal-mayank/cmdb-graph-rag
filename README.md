@@ -172,7 +172,11 @@ As written, 11 of 20 become 18 of 20 with one follow-up. Not blind: every questi
 - The miss, H3-04: "The payroll app database is inaccessible" names the *database* as the broken thing, so Haiku took payroll-db-prod (and said it was unsure, naming payroll-db-rpt). The sealed slot was about the payroll *app*. The answer key wasn't changed after scoring; this counts as a miss.
 - The scripted user always clicks the right button, which flatters "right after". Ten questions on synthetic data: signs, not rates.
 
-**Level 5: plain-English answers, checked against the graph** (#42, under $0.02 for 70 calls). Haiku writes 1 to 4 sentences from only the graph's result (the answer CIs, one real path to each, and any warnings), and lists a claim for each CI with the path it relies on. Plain code then checks the answer: it fails if Haiku names a CI it wasn't given, cites a link that isn't in the graph (`path_is_real`, Mayank's boss fight), leaves an answer CI out, or gets the count wrong. Each question gets the right graph result, so this tests the writing alone. Results: [`results/answers.md`](results/answers.md), [`results/answers_rechecked.md`](results/answers_rechecked.md).
+**Level 5: plain-English answers, checked against the graph** (#42, under $0.02 for 70 calls).
+
+> **Read this first:** 55 of 70 answers passed the strict first check; 64 of 70 after fixing three bugs *in the checker*, found after the run. 0 fake links cited. The 9 re-graded answers are listed in [`results/answers_rechecked.md`](results/answers_rechecked.md): 2 hit a name bug, 1 a duplicate bug, and 6 gave the count in words ("Four") where the instructions asked for digits. The answers were right, but that's still Haiku not following an instruction. Of the 6 real failures, 5 are the writer's (4 long lists not cited one by one, 1 extra CI named) and 1 ran out of room. None is the user's. Fix for the lists: #.
+
+Haiku writes 1 to 4 sentences from only the graph's result (the answer CIs, one real path to each, and any warnings), and lists a claim for each CI with the path it relies on. Plain code then checks the answer: it fails if Haiku names a CI it wasn't given, cites a link that isn't in the graph (`path_is_real`, Mayank's boss fight), leaves an answer CI out, or gets the count wrong. Each question gets the right graph result, so this tests the writing alone. Results: [`results/answers.md`](results/answers.md), [`results/answers_rechecked.md`](results/answers_rechecked.md).
 
 | Questions | Faithful (first check) | Faithful (checker bugs fixed) |
 |---|---:|---:|
