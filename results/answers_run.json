@@ -628,5 +628,6 @@
       "output": 274,
       "usd": 0.000213
     }
-  ]
+  ],
+  "note": "M06 stopped at max_tokens and the script then skipped counting it (bug, fixed after the run). That call is billed too: at most 2000 output tokens + ~1,100 input = under $0.0011, so the true total is under $0.0197 for 70 calls."
 }

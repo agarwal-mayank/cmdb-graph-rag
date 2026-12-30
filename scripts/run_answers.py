@@ -76,15 +76,14 @@ def main() -> None:
         if spent + (30_000 * PRICE["input"] + MAX_TOKENS * PRICE["output"]) / 1e6 > CAP_USD:
             stopped = f"stopped before {name} {q['id']}: ${spent:.4f} spent"
             break
-        try:
-            reply, response = write(ev, client)
-        except RuntimeError as e:
-            rows.append({"set": name, "id": q["id"], "faithful": False, "problems": [str(e)]})
-            continue
-        spent += cost(response.usage)
+        reply, response = write(ev, client)
+        spent += cost(response.usage)  # counted even when Haiku stops early: that call is billed too
         calls.append({"set": name, "id": q["id"], "request_id": response._request_id, "model": response.model,
-                      "input": response.usage.input_tokens, "output": response.usage.output_tokens,
-                      "usd": round(cost(response.usage), 6)})
+                      "stop_reason": response.stop_reason, "input": response.usage.input_tokens,
+                      "output": response.usage.output_tokens, "usd": round(cost(response.usage), 6)})
+        if reply is None:
+            rows.append({"set": name, "id": q["id"], "faithful": False, "problems": [f"Haiku stopped early: {response.stop_reason}"]})
+            continue
         rows.append({"set": name, "id": q["id"], "type": q["type"], "question": q["question"], "answer": reply["answer"],
                      "claims": reply["claims"], **check(reply, ev, graph)})
 

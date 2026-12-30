@@ -133,9 +133,9 @@ def check(reply: dict, ev: dict, graph) -> dict:
     return {"faithful": not problems, "problems": problems, "covered": round(covered, 2), "mentions_warning": mentions_warning}
 
 
-def write(ev: dict, client) -> dict:
-    """One Haiku call. Raises if it didn't finish."""
+def write(ev: dict, client):
+    """One Haiku call. Returns (reply, response); reply is None if Haiku didn't finish (the call still costs)."""
     response = client.messages.create(**build_request(ev))
     if response.stop_reason != "end_turn":
-        raise RuntimeError(f"Haiku stopped early: {response.stop_reason}")
+        return None, response
     return json.loads(next(b.text for b in reversed(response.content) if b.type == "text")), response
