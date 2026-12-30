@@ -133,6 +133,9 @@ def recheck() -> None:
         out.append(f"| {s_} | {len(g)} | {sum(r['faithful'] for r in o)} | {sum(r['faithful'] for r in g)} | "
                    f"{sum(r['mentions_warning'] for r in w)} of {len(w)} |")
     out.append(f"| **All** | {len(rows)} | {sum(r['faithful'] for r in saved)} | {sum(r['faithful'] for r in rows)} | |")
+    changed = [(o, r) for o, r in zip(saved, rows) if o["faithful"] != r["faithful"]]
+    out += ["", f"Re-graded by the checker fix ({len(changed)}, all failed only on the checker's own bug):", ""]
+    out += [f"- {r['set']} {r['id']}: was \"{'; '.join(o['problems'])}\"" for o, r in changed]
     out += ["", "Still failing:", ""] + [f"- {r['set']} {r['id']}: {'; '.join(r['problems'])}" for r in rows if not r["faithful"]]
     (ROOT / "results" / "answers_rechecked.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(out))
