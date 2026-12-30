@@ -172,6 +172,18 @@ As written, 11 of 20 become 18 of 20 with one follow-up. Not blind: every questi
 - The miss, H3-04: "The payroll app database is inaccessible" names the *database* as the broken thing, so Haiku took payroll-db-prod (and said it was unsure, naming payroll-db-rpt). The sealed slot was about the payroll *app*. The answer key wasn't changed after scoring; this counts as a miss.
 - The scripted user always clicks the right button, which flatters "right after". Ten questions on synthetic data: signs, not rates.
 
+**Level 5: plain-English answers, checked against the graph** (#42, under $0.02 for 70 calls). Haiku writes 1 to 4 sentences from only the graph's result (the answer CIs, one real path to each, and any warnings), and lists a claim for each CI with the path it relies on. Plain code then checks the answer: it fails if Haiku names a CI it wasn't given, cites a link that isn't in the graph (`path_is_real`, Mayank's boss fight), leaves an answer CI out, or gets the count wrong. Each question gets the right graph result, so this tests the writing alone. Results: [`results/answers.md`](results/answers.md), [`results/answers_rechecked.md`](results/answers_rechecked.md).
+
+| Questions | Faithful (first check) | Faithful (checker bugs fixed) |
+|---|---:|---:|
+| Exam (40) | 31 | 35 |
+| Held-out sets 1 to 3 (30) | 24 | 29 |
+| **All (70)** | **55** | **64** |
+
+- **No made-up links, ever.** Every path Haiku cited was real.
+- **The checker had three bugs, fixed after the run and shown openly:** "Quill Routes v2" was also read as "Quill Routes"; a duplicate's twin was read as a different CI; "Four" wasn't accepted as 4. The saved answers were re-checked with no new calls, and both numbers are shown.
+- **The six real failures:** four answers listed the CIs only in the sentence, or summarised ("12 services, including..."), without citing each one (E09, E20, M05, H05); one mentioned a CI it wasn't given ("similar to Quill Routes", E23); and one ran out of room (M06). Leaving CIs uncited is the main gap: a long list needs a claim per CI.
+
 ## Levels
 
 - [x] **Level 1: Build the CMDB.** Schema, a seeded generator (250 configuration items), a 40-question exam (lookup, impact downstream, root cause upstream, counting), and `impacted_by(ci)`, a breadth-first search for the blast radius, written test-first by Mayank
@@ -207,6 +219,7 @@ uv run python scripts/run_heldout2.py --count  # quote the set-2 run (free); --r
 uv run python scripts/run_clarify.py           # replay the saved readings with one clarifying question ($0)
 uv run python scripts/build_heldout3.py        # seal set 3 and the system's fingerprint (refuses once wording exists)
 uv run python scripts/run_heldout3.py --count  # quote the set-3 run (free); --run to run it once (paid, stops at $1)
+uv run python scripts/run_answers.py --count   # quote Level 5 (free); --run once (paid, stops at $1); --recheck re-grades saved answers ($0)
 uv run pytest                     # run the tests
 ```
 
