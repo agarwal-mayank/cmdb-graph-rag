@@ -81,9 +81,25 @@ def build_request(ev: dict) -> dict:
             "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}}}
 
 
+NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+                "nineteen", "twenty"]
+
+
 def _names_in(text: str, graph) -> set[str]:
-    return {i for i, d in graph.nodes(data=True)
-            if re.search(r"(?<![\w-])" + re.escape(d["name"]) + r"(?![\w-])", text)}
+    """CI names in the text, longest first, so "Quill Routes v2" isn't also read as "Quill Routes"."""
+    found = set()
+    for name in sorted({d["name"] for _, d in graph.nodes(data=True)}, key=len, reverse=True):
+        pattern = r"(?<![\w-])" + re.escape(name) + r"(?![\w-])"
+        if re.search(pattern, text):
+            found.add(name)
+            text = re.sub(pattern, " ", text)
+    return found
+
+
+def _states_count(text: str, count: int) -> bool:
+    words = [str(count)] + ([NUMBER_WORDS[count]] if count < len(NUMBER_WORDS) else []) + (["no"] if count == 0 else [])
+    return any(re.search(rf"(?<![\w-]){w}(?![\w-])", text, re.I) for w in words)
 
 
 def check(reply: dict, ev: dict, graph) -> dict:
@@ -99,8 +115,9 @@ def check(reply: dict, ev: dict, graph) -> dict:
         if claim["path"] and not set(claim["path"]) <= allowed:
             problems.append(f"cites a path outside the evidence: {' -> '.join(claim['path'])}")
     all_text = reply["answer"] + " " + " ".join(c["text"] for c in reply["claims"])
-    for i in _names_in(all_text, graph) - allowed:
-        problems.append(f"names a CI not in the evidence: {graph.nodes[i]['name']}")
+    allowed_names = {graph.nodes[i]["name"] for i in allowed if i in graph}  # a duplicate's twin shares its name
+    for name in sorted(_names_in(all_text, graph) - allowed_names):
+        problems.append(f"names a CI not in the evidence: {name}")
     if ev["type"] == "counting":
         covered = 1.0
     else:
@@ -109,9 +126,10 @@ def check(reply: dict, ev: dict, graph) -> dict:
         covered = len(want & cited) / len(want) if want else 1.0
         if want - cited:
             problems.append(f"leaves out {len(want - cited)} of {len(want)} answer CIs")
-    if "count" in ev and not re.search(rf"(?<!\d){ev['count']}(?!\d)", reply["answer"]):
+    if "count" in ev and not _states_count(reply["answer"], ev["count"]):
         problems.append(f"doesn't state the count ({ev['count']})")
-    mentions_warning = not ev["warnings"] or bool(re.search(r"retired|duplicate|inactive|stale|warning", all_text, re.I))
+    cue = r"retired|duplicate|inactive|stale|ambiguous|more than one CI"
+    mentions_warning = None if not ev["warnings"] else bool(re.search(cue, all_text, re.I))
     return {"faithful": not problems, "problems": problems, "covered": round(covered, 2), "mentions_warning": mentions_warning}
 
 

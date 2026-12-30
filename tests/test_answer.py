@@ -69,3 +69,16 @@ def test_naming_a_ci_outside_the_evidence_in_the_text_fails():
     r = faithful_reply()
     r["answer"] += " Quill Rates may also be down."
     assert not check(r, evidence("q", result(), g), g)["faithful"]
+
+
+def test_a_longer_name_is_not_also_read_as_its_prefix():  # "Quill Routes v2" is not "Quill Routes"
+    g = graph()
+    g.add_node("X1", name="Ombrell", **{"class": "application"})
+    r = faithful_reply()
+    assert check(r, evidence("q", result(), g), g)["faithful"]  # "Ombrell Ledger" doesn't count as "Ombrell"
+
+
+def test_a_count_in_words_is_stated():
+    r = faithful_reply()
+    r["answer"] = r["answer"].replace("2 business", "Two business")
+    assert check(r, evidence("q", result(), graph()), graph())["faithful"]

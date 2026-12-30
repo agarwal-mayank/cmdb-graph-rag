@@ -1,0 +1,632 @@
+{
+  "models_served": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 69,
+  "usd_spent": 0.0186,
+  "cap_usd": 1.0,
+  "stopped": null,
+  "per_call": [
+    {
+      "set": "exam",
+      "id": "E01",
+      "request_id": "req_011CiYBRg3VFyrtShSdNJLj4",
+      "model": "claude-haiku-5-5",
+      "input": 729,
+      "output": 82,
+      "usd": 0.000114
+    },
+    {
+      "set": "exam",
+      "id": "E02",
+      "request_id": "req_011CiYBRofsgFqUgEMS2UaZK",
+      "model": "claude-haiku-5-5",
+      "input": 725,
+      "output": 97,
+      "usd": 0.000121
+    },
+    {
+      "set": "exam",
+      "id": "E03",
+      "request_id": "req_011CiYBRtQP7dyxMaLaMouLe",
+      "model": "claude-haiku-5-5",
+      "input": 734,
+      "output": 85,
+      "usd": 0.000116
+    },
+    {
+      "set": "exam",
+      "id": "E04",
+      "request_id": "req_011CiYBRx9cR9pPkYWeHJP4j",
+      "model": "claude-haiku-5-5",
+      "input": 742,
+      "output": 93,
+      "usd": 0.000121
+    },
+    {
+      "set": "exam",
+      "id": "E05",
+      "request_id": "req_011CiYBS2FR3wZ3uYV1k7T4x",
+      "model": "claude-haiku-5-5",
+      "input": 732,
+      "output": 79,
+      "usd": 0.000113
+    },
+    {
+      "set": "exam",
+      "id": "E06",
+      "request_id": "req_011CiYBS6HG2EkcTsxFwNALk",
+      "model": "claude-haiku-5-5",
+      "input": 768,
+      "output": 129,
+      "usd": 0.000141
+    },
+    {
+      "set": "exam",
+      "id": "E07",
+      "request_id": "req_011CiYBSAtLBgyPoN3NfQuDi",
+      "model": "claude-haiku-5-5",
+      "input": 737,
+      "output": 108,
+      "usd": 0.000128
+    },
+    {
+      "set": "exam",
+      "id": "E08",
+      "request_id": "req_011CiYBSFVQ9TessdaiTspGM",
+      "model": "claude-haiku-5-5",
+      "input": 755,
+      "output": 135,
+      "usd": 0.000143
+    },
+    {
+      "set": "exam",
+      "id": "E09",
+      "request_id": "req_011CiYBSLhgJqjmtQ8SpETAT",
+      "model": "claude-haiku-5-5",
+      "input": 2136,
+      "output": 117,
+      "usd": 0.000272
+    },
+    {
+      "set": "exam",
+      "id": "E10",
+      "request_id": "req_011CiYBSRDY3cETm88ppWVVF",
+      "model": "claude-haiku-5-5",
+      "input": 1099,
+      "output": 526,
+      "usd": 0.000373
+    },
+    {
+      "set": "exam",
+      "id": "E11",
+      "request_id": "req_011CiYBSavSUTu55B4xtcANG",
+      "model": "claude-haiku-5-5",
+      "input": 778,
+      "output": 183,
+      "usd": 0.000169
+    },
+    {
+      "set": "exam",
+      "id": "E12",
+      "request_id": "req_011CiYBSgbFoSLGuFPQyki9E",
+      "model": "claude-haiku-5-5",
+      "input": 778,
+      "output": 127,
+      "usd": 0.000141
+    },
+    {
+      "set": "exam",
+      "id": "E13",
+      "request_id": "req_011CiYBSkwSnS31VkPnfo3xE",
+      "model": "claude-haiku-5-5",
+      "input": 841,
+      "output": 224,
+      "usd": 0.000196
+    },
+    {
+      "set": "exam",
+      "id": "E14",
+      "request_id": "req_011CiYBSrhicb15SmhBX2agL",
+      "model": "claude-haiku-5-5",
+      "input": 892,
+      "output": 248,
+      "usd": 0.000213
+    },
+    {
+      "set": "exam",
+      "id": "E15",
+      "request_id": "req_011CiYBSxnqNveuiqurdD2z7",
+      "model": "claude-haiku-5-5",
+      "input": 823,
+      "output": 206,
+      "usd": 0.000185
+    },
+    {
+      "set": "exam",
+      "id": "E16",
+      "request_id": "req_011CiYBT7fNv5irVW7VpQZF2",
+      "model": "claude-haiku-5-5",
+      "input": 679,
+      "output": 123,
+      "usd": 0.000129
+    },
+    {
+      "set": "exam",
+      "id": "E17",
+      "request_id": "req_011CiYBTCa46DxJDBT5kDPHF",
+      "model": "claude-haiku-5-5",
+      "input": 1299,
+      "output": 712,
+      "usd": 0.000486
+    },
+    {
+      "set": "exam",
+      "id": "E18",
+      "request_id": "req_011CiYBTQWA1GqCoSoApE1a9",
+      "model": "claude-haiku-5-5",
+      "input": 778,
+      "output": 164,
+      "usd": 0.00016
+    },
+    {
+      "set": "exam",
+      "id": "E19",
+      "request_id": "req_011CiYBTWDhG8WiFCb99pzdA",
+      "model": "claude-haiku-5-5",
+      "input": 808,
+      "output": 259,
+      "usd": 0.00021
+    },
+    {
+      "set": "exam",
+      "id": "E20",
+      "request_id": "req_011CiYBTcXTZkBTqjmQiRVsP",
+      "model": "claude-haiku-5-5",
+      "input": 3716,
+      "output": 270,
+      "usd": 0.000507
+    },
+    {
+      "set": "exam",
+      "id": "E21",
+      "request_id": "req_011CiYBTk96ypUJ9KeEKbNeB",
+      "model": "claude-haiku-5-5",
+      "input": 1629,
+      "output": 1122,
+      "usd": 0.000724
+    },
+    {
+      "set": "exam",
+      "id": "E22",
+      "request_id": "req_011CiYBU48q5xycqt8FgtVy8",
+      "model": "claude-haiku-5-5",
+      "input": 945,
+      "output": 385,
+      "usd": 0.000287
+    },
+    {
+      "set": "exam",
+      "id": "E23",
+      "request_id": "req_011CiYBUCTe6SZ7akf8RerRh",
+      "model": "claude-haiku-5-5",
+      "input": 966,
+      "output": 310,
+      "usd": 0.000252
+    },
+    {
+      "set": "exam",
+      "id": "E24",
+      "request_id": "req_011CiYBUKjSVhhKN7M9RBmF7",
+      "model": "claude-haiku-5-5",
+      "input": 719,
+      "output": 92,
+      "usd": 0.000118
+    },
+    {
+      "set": "exam",
+      "id": "E25",
+      "request_id": "req_011CiYBUQMkm6K8DnAU8qNaa",
+      "model": "claude-haiku-5-5",
+      "input": 900,
+      "output": 140,
+      "usd": 0.00016
+    },
+    {
+      "set": "exam",
+      "id": "E26",
+      "request_id": "req_011CiYBUVL9FhTsfDmb137bP",
+      "model": "claude-haiku-5-5",
+      "input": 1150,
+      "output": 92,
+      "usd": 0.000161
+    },
+    {
+      "set": "exam",
+      "id": "E27",
+      "request_id": "req_011CiYBUaJneNJFg5f1o2Zo3",
+      "model": "claude-haiku-5-5",
+      "input": 914,
+      "output": 132,
+      "usd": 0.000157
+    },
+    {
+      "set": "exam",
+      "id": "E28",
+      "request_id": "req_011CiYBUeouXuYa7PD6TUqbw",
+      "model": "claude-haiku-5-5",
+      "input": 770,
+      "output": 99,
+      "usd": 0.000127
+    },
+    {
+      "set": "exam",
+      "id": "E29",
+      "request_id": "req_011CiYBUk1SgMzdLJ4hX9EWU",
+      "model": "claude-haiku-5-5",
+      "input": 852,
+      "output": 137,
+      "usd": 0.000154
+    },
+    {
+      "set": "exam",
+      "id": "E30",
+      "request_id": "req_011CiYBUpiTr23SQN2jh7oGL",
+      "model": "claude-haiku-5-5",
+      "input": 841,
+      "output": 118,
+      "usd": 0.000143
+    },
+    {
+      "set": "exam",
+      "id": "M01",
+      "request_id": "req_011CiYBUuBr31ekakiTcdB5G",
+      "model": "claude-haiku-5-5",
+      "input": 1990,
+      "output": 1581,
+      "usd": 0.000989
+    },
+    {
+      "set": "exam",
+      "id": "M02",
+      "request_id": "req_011CiYBVJqtaMwj2tKjgPRjk",
+      "model": "claude-haiku-5-5",
+      "input": 1134,
+      "output": 479,
+      "usd": 0.000353
+    },
+    {
+      "set": "exam",
+      "id": "M03",
+      "request_id": "req_011CiYBVUHfwmDXTdSTBVNHo",
+      "model": "claude-haiku-5-5",
+      "input": 765,
+      "output": 182,
+      "usd": 0.000168
+    },
+    {
+      "set": "exam",
+      "id": "M04",
+      "request_id": "req_011CiYBVaVEdgZa7SDt5ytvN",
+      "model": "claude-haiku-5-5",
+      "input": 833,
+      "output": 219,
+      "usd": 0.000193
+    },
+    {
+      "set": "exam",
+      "id": "M05",
+      "request_id": "req_011CiYBVgMCrD1Bw6fwLF5UG",
+      "model": "claude-haiku-5-5",
+      "input": 1299,
+      "output": 140,
+      "usd": 0.0002
+    },
+    {
+      "set": "exam",
+      "id": "M07",
+      "request_id": "req_011CiYBWJ6mnr7TPkVS9LCsY",
+      "model": "claude-haiku-5-5",
+      "input": 730,
+      "output": 105,
+      "usd": 0.000125
+    },
+    {
+      "set": "exam",
+      "id": "M08",
+      "request_id": "req_011CiYBWNJHa29uW2QJxAemJ",
+      "model": "claude-haiku-5-5",
+      "input": 732,
+      "output": 106,
+      "usd": 0.000126
+    },
+    {
+      "set": "exam",
+      "id": "M09",
+      "request_id": "req_011CiYBWTR7RefsGkMF6dJZk",
+      "model": "claude-haiku-5-5",
+      "input": 714,
+      "output": 89,
+      "usd": 0.000116
+    },
+    {
+      "set": "exam",
+      "id": "M10",
+      "request_id": "req_011CiYBWY69WdrkJ4rc6x3gr",
+      "model": "claude-haiku-5-5",
+      "input": 2593,
+      "output": 436,
+      "usd": 0.000477
+    },
+    {
+      "set": "set1",
+      "id": "H01",
+      "request_id": "req_011CiYBWi4vS9n1Qk4SDifHm",
+      "model": "claude-haiku-5-5",
+      "input": 2332,
+      "output": 1545,
+      "usd": 0.001006
+    },
+    {
+      "set": "set1",
+      "id": "H02",
+      "request_id": "req_011CiYBX5xYrfXuR6Seo4LUt",
+      "model": "claude-haiku-5-5",
+      "input": 992,
+      "output": 365,
+      "usd": 0.000282
+    },
+    {
+      "set": "set1",
+      "id": "H03",
+      "request_id": "req_011CiYBXEfvhv3cmHqZmpGxa",
+      "model": "claude-haiku-5-5",
+      "input": 1059,
+      "output": 453,
+      "usd": 0.000332
+    },
+    {
+      "set": "set1",
+      "id": "H04",
+      "request_id": "req_011CiYBXPyGjfaZ7DKtHajAF",
+      "model": "claude-haiku-5-5",
+      "input": 1046,
+      "output": 430,
+      "usd": 0.00032
+    },
+    {
+      "set": "set1",
+      "id": "H05",
+      "request_id": "req_011CiYBXZDPbpHreab69MFET",
+      "model": "claude-haiku-5-5",
+      "input": 1198,
+      "output": 306,
+      "usd": 0.000273
+    },
+    {
+      "set": "set1",
+      "id": "H06",
+      "request_id": "req_011CiYBXgc91gZ382LL6wXdn",
+      "model": "claude-haiku-5-5",
+      "input": 1222,
+      "output": 559,
+      "usd": 0.000402
+    },
+    {
+      "set": "set1",
+      "id": "H07",
+      "request_id": "req_011CiYBXrCM9A3tC7mipMx63",
+      "model": "claude-haiku-5-5",
+      "input": 731,
+      "output": 99,
+      "usd": 0.000123
+    },
+    {
+      "set": "set1",
+      "id": "H08",
+      "request_id": "req_011CiYBXvfjHK1FniWaFp2Qu",
+      "model": "claude-haiku-5-5",
+      "input": 731,
+      "output": 109,
+      "usd": 0.000128
+    },
+    {
+      "set": "set1",
+      "id": "H09",
+      "request_id": "req_011CiYBY1ooBHYqbG2192soZ",
+      "model": "claude-haiku-5-5",
+      "input": 1263,
+      "output": 369,
+      "usd": 0.000311
+    },
+    {
+      "set": "set1",
+      "id": "H10",
+      "request_id": "req_011CiYBYB78uM6vNTay37dXV",
+      "model": "claude-haiku-5-5",
+      "input": 1367,
+      "output": 70,
+      "usd": 0.000172
+    },
+    {
+      "set": "set2",
+      "id": "H2-01",
+      "request_id": "req_011CiYBYF9yM855xTcq1rnUy",
+      "model": "claude-haiku-5-5",
+      "input": 1054,
+      "output": 451,
+      "usd": 0.000331
+    },
+    {
+      "set": "set2",
+      "id": "H2-02",
+      "request_id": "req_011CiYBYQw66sbAGvNXmdJwG",
+      "model": "claude-haiku-5-5",
+      "input": 1530,
+      "output": 926,
+      "usd": 0.000616
+    },
+    {
+      "set": "set2",
+      "id": "H2-03",
+      "request_id": "req_011CiYBYfQyx9sfQWi7RzUAn",
+      "model": "claude-haiku-5-5",
+      "input": 1722,
+      "output": 1024,
+      "usd": 0.000684
+    },
+    {
+      "set": "set2",
+      "id": "H2-04",
+      "request_id": "req_011CiYBYwAXNWJYWYVJwa5Uz",
+      "model": "claude-haiku-5-5",
+      "input": 856,
+      "output": 282,
+      "usd": 0.000227
+    },
+    {
+      "set": "set2",
+      "id": "H2-05",
+      "request_id": "req_011CiYBZ4517g6TegoMb927B",
+      "model": "claude-haiku-5-5",
+      "input": 1233,
+      "output": 495,
+      "usd": 0.000371
+    },
+    {
+      "set": "set2",
+      "id": "H2-06",
+      "request_id": "req_011CiYBZDBgWNqgjU47BvRJs",
+      "model": "claude-haiku-5-5",
+      "input": 1654,
+      "output": 999,
+      "usd": 0.000665
+    },
+    {
+      "set": "set2",
+      "id": "H2-07",
+      "request_id": "req_011CiYBZVUDiV3TvDzGcAM6a",
+      "model": "claude-haiku-5-5",
+      "input": 730,
+      "output": 95,
+      "usd": 0.000121
+    },
+    {
+      "set": "set2",
+      "id": "H2-08",
+      "request_id": "req_011CiYBZa346qbq2fJuZkG4h",
+      "model": "claude-haiku-5-5",
+      "input": 743,
+      "output": 115,
+      "usd": 0.000132
+    },
+    {
+      "set": "set2",
+      "id": "H2-09",
+      "request_id": "req_011CiYBZeiqg9sHkJQSx2Wff",
+      "model": "claude-haiku-5-5",
+      "input": 1786,
+      "output": 304,
+      "usd": 0.000331
+    },
+    {
+      "set": "set2",
+      "id": "H2-10",
+      "request_id": "req_011CiYBZnXPk1MKRsHAxip2p",
+      "model": "claude-haiku-5-5",
+      "input": 747,
+      "output": 120,
+      "usd": 0.000135
+    },
+    {
+      "set": "set3",
+      "id": "H3-01",
+      "request_id": "req_011CiYBZsmAL96mnZPQ6YrTH",
+      "model": "claude-haiku-5-5",
+      "input": 925,
+      "output": 304,
+      "usd": 0.000244
+    },
+    {
+      "set": "set3",
+      "id": "H3-02",
+      "request_id": "req_011CiYBZzKJZsJJ3W9aFWSwP",
+      "model": "claude-haiku-5-5",
+      "input": 873,
+      "output": 229,
+      "usd": 0.000202
+    },
+    {
+      "set": "set3",
+      "id": "H3-03",
+      "request_id": "req_011CiYBa6MhHerm9UMb5smF1",
+      "model": "claude-haiku-5-5",
+      "input": 929,
+      "output": 326,
+      "usd": 0.000256
+    },
+    {
+      "set": "set3",
+      "id": "H3-04",
+      "request_id": "req_011CiYBaE4J2nvvmZchhogoc",
+      "model": "claude-haiku-5-5",
+      "input": 917,
+      "output": 397,
+      "usd": 0.00029
+    },
+    {
+      "set": "set3",
+      "id": "H3-05",
+      "request_id": "req_011CiYBaPgz8Hn8x11HDkKVT",
+      "model": "claude-haiku-5-5",
+      "input": 1147,
+      "output": 570,
+      "usd": 0.0004
+    },
+    {
+      "set": "set3",
+      "id": "H3-06",
+      "request_id": "req_011CiYBaai1wVer9cKuibiuf",
+      "model": "claude-haiku-5-5",
+      "input": 1382,
+      "output": 799,
+      "usd": 0.000538
+    },
+    {
+      "set": "set3",
+      "id": "H3-07",
+      "request_id": "req_011CiYBar6UXg34DqUbyaJKv",
+      "model": "claude-haiku-5-5",
+      "input": 725,
+      "output": 91,
+      "usd": 0.000118
+    },
+    {
+      "set": "set3",
+      "id": "H3-08",
+      "request_id": "req_011CiYBavLU438rhcLrN1Me1",
+      "model": "claude-haiku-5-5",
+      "input": 727,
+      "output": 95,
+      "usd": 0.00012
+    },
+    {
+      "set": "set3",
+      "id": "H3-09",
+      "request_id": "req_011CiYBaz7S5nJZzB7sA1pWs",
+      "model": "claude-haiku-5-5",
+      "input": 873,
+      "output": 161,
+      "usd": 0.000168
+    },
+    {
+      "set": "set3",
+      "id": "H3-10",
+      "request_id": "req_011CiYBb6qFLrvUVXTEvkPqt",
+      "model": "claude-haiku-5-5",
+      "input": 760,
+      "output": 274,
+      "usd": 0.000213
+    }
+  ]
+}

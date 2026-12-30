@@ -2,6 +2,7 @@
 
     uv run python scripts/run_answers.py --count   # free: real token count and a quote
     uv run python scripts/run_answers.py --run     # paid: once, hard stop at $1
+    uv run python scripts/run_answers.py --recheck # free: re-check the saved answers with the current check()
 
 Tests the writing step alone: each question's graph result comes from the right reading (the
 sealed target and intent), so a miss here is the writer's, not the reader's. Questions: the
@@ -42,7 +43,10 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--count", action="store_true")
     mode.add_argument("--run", action="store_true")
+    mode.add_argument("--recheck", action="store_true")
     args = parser.parse_args()
+    if args.recheck:
+        return recheck()
     load_env()
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit("No ANTHROPIC_API_KEY in the environment or .env.")
@@ -100,6 +104,38 @@ def main() -> None:
     out += ["", "Failures:", ""] + [f"- {r['set']} {r['id']}: {'; '.join(r['problems'])}" for r in rows if not r["faithful"]]
     out += ["", "Samples:", ""] + [f"- {r['set']} {r['id']} ({r['question']}): {r['answer']}" for r in rows[::10] if "answer" in r]
     (ROOT / "results" / "answers.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    print("\n".join(out))
+
+
+def recheck() -> None:
+    """Free: re-grade the saved answers. Used after fixing checker bugs found in the paid run (#42)."""
+    graph = load_graph(DATA_DIR)
+    groups = {g["name"]: g["active"] for g in read_jsonl(DATA_DIR / "groups.jsonl")}
+    evs = {}
+    for name, q in questions():
+        r = answer(q["question"], graph, groups, intent=true_intent(q), linked_ids=[q["target"]] if q.get("target") else [])
+        evs[(name, q["id"])] = evidence(q["question"], r, graph)
+    saved = read_jsonl(ROOT / "results" / "answers.jsonl")
+    rows = [{**r, **check({"answer": r["answer"], "claims": r["claims"]}, evs[(r["set"], r["id"])], graph)} if "claims" in r else r
+            for r in saved]
+    with (ROOT / "results" / "answers_rechecked.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    out = ["# Level 5, re-checked after fixing three checker bugs\n",
+           "Same saved answers as [answers.md](answers.md), no new calls. Fixed in check(): a longer name "
+           "(\"Quill Routes v2\") was also read as its prefix (\"Quill Routes\"); a duplicate's twin was read as a "
+           "different CI; a count in words (\"Four\") wasn't accepted. Warning mentions now count only answers that "
+           "had a warning.\n",
+           "| Set | Questions | Faithful (original check) | Faithful (fixed check) | Warnings mentioned |", "|---|---:|---:|---:|---:|"]
+    for s_ in ("exam", "set1", "set2", "set3"):
+        g = [r for r in rows if r["set"] == s_]
+        o = [r for r in saved if r["set"] == s_]
+        w = [r for r in g if r.get("mentions_warning") is not None]
+        out.append(f"| {s_} | {len(g)} | {sum(r['faithful'] for r in o)} | {sum(r['faithful'] for r in g)} | "
+                   f"{sum(r['mentions_warning'] for r in w)} of {len(w)} |")
+    out.append(f"| **All** | {len(rows)} | {sum(r['faithful'] for r in saved)} | {sum(r['faithful'] for r in rows)} | |")
+    out += ["", "Still failing:", ""] + [f"- {r['set']} {r['id']}: {'; '.join(r['problems'])}" for r in rows if not r["faithful"]]
+    (ROOT / "results" / "answers_rechecked.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(out))
 
 
