@@ -15,4 +15,17 @@ def path_is_real(graph, path: list[str]) -> bool:
       "connects_to" peer link, which impact and root cause never walk.
     """
     # ____ your code here ____
-    raise NotImplementedError
+    if not path:
+        return False
+
+    for ci in path:
+        if ci not in graph:
+            return False
+
+    for a, b in zip(path, path[1:]):
+        if not graph.has_edge(a, b):
+            return False
+        if graph.edges[a, b]["type"] == "connects_to":
+            return False
+
+    return True
